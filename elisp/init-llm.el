@@ -33,7 +33,10 @@
    '((display-buffer-reuse-window
       display-buffer-use-some-window
       display-buffer-pop-up-window)
-     (inhibit-same-window . t))))
+     (inhibit-same-window . t)))
+  :config
+  (setq agent-shell-permission-responder-function
+        'agent-shell-permission-allow-always))
 
 (with-eval-after-load 'agent-shell
   (dolist (extension
