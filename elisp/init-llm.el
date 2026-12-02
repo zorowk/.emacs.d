@@ -11,6 +11,10 @@
 
 ;;; Code:
 
+(defvar zoro-skill-directories
+  '("~/.gemini/config/skills/" "~/Documents/skills/")
+  "Directories searched in order for optional local AI skills.")
+
 (use-package agent-shell
   :ensure t
   :defer t
@@ -20,9 +24,7 @@
   (agent-shell-agent-configs
    (append '(agent-shell-antigravity-make-agent-config)
            (when (executable-find "omp")
-             '(agent-shell-omp-make-agent-config))
-           (when (executable-find "codex")
-             '(agent-shell-openai-make-codex-config))))
+             '(agent-shell-omp-make-agent-config))))
   (agent-shell-preferred-agent-config '(preselect . antigravity))
   (agent-shell-session-restore-verbosity 'first-last)
   (agent-shell-busy-indicator-frames "")
@@ -34,14 +36,14 @@
      (inhibit-same-window . t))))
 
 (with-eval-after-load 'agent-shell
-  (let ((skills-root
-         (expand-file-name "skills/"
-                           (or (getenv "CODEX_HOME") "~/.codex"))))
-    (dolist (extension
-             '(("emacs-code-navigator/scripts/agent-shell-code-context.el"
-                . emacs-code-navigator-agent-shell-enable)))
-      (when (load (expand-file-name (car extension) skills-root) t t)
-        (funcall (cdr extension))))))
+  (dolist (extension
+           '(("emacs-code-navigator/scripts/agent-shell-code-context.el"
+              . emacs-code-navigator-agent-shell-enable)))
+    (catch 'loaded
+      (dolist (dir zoro-skill-directories)
+        (when (load (expand-file-name (car extension) dir) t t)
+          (funcall (cdr extension))
+          (throw 'loaded t))))))
 
 (provide 'init-llm)
 ;;; init-llm.el ends here

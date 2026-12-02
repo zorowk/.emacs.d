@@ -19,6 +19,12 @@
   :ensure nil
   :hook (gnus-group-mode . gnus-topic-mode))
 
+(use-package gnus-sum
+  :ensure nil
+  :bind (:map gnus-summary-mode-map
+              ("S-RET" . gnus-summary-scroll-down)
+              ("<S-return>" . gnus-summary-scroll-down)))
+
 (use-package gnus
   :ensure nil
   :defer t

@@ -65,8 +65,8 @@ Agent Shell 不自动加载 `emacs-gtd-assistant`，Org 和 Agenda 中的 `C-z a
 使用普通 Agent Shell。日志和截图采用 Agent Shell 默认的项目内 `.agent-shell/`
 存储方式，已有会话文件不自动搬迁。
 
-代码上下文集成仍是可选功能，脚本来自
-`${CODEX_HOME:-~/.codex}/skills/emacs-code-navigator/`。未安装时跳过该集成。
+代码上下文集成仍是可选功能，按 `zoro-skill-directories`（`~/.gemini/config/skills/`、
+`~/Documents/skills/`）顺序查找 `emacs-code-navigator/`。未安装时跳过该集成。
 
 Hyperbole 保留隐式链接和 Org 智能键；HyWiki 模式及其初始化已禁用。
 Hyperbole 仍会加载其内置的 `hywiki.el` 定义，但不会初始化或扫描 wiki 目录。
@@ -121,8 +121,8 @@ Vertico、Orderless 等补全组件的职责边界。已确认但尚未修复的
 `test/FINDINGS.md`，并可暂时表示为 ERT expected failure；unexpected failure 始终使测试失败。
 
 依赖本机可选技能的集成测试在对应脚本缺失时标记为 skipped；脚本存在但集成失效时仍会失败。
-CI 只验证仓库内的基础配置，不要求安装个人技能。可在本机用同一命令验证完整集成，或用
-`CODEX_HOME=/tmp/zoro-no-skills` 前缀验证缺少技能时的基础配置（该目录应不存在）。
+CI 只验证仓库内的基础配置，不要求安装个人技能。可在本机用同一命令验证完整集成，或预先设置
+`(setq zoro-skill-directories nil)` 验证缺少技能时的基础配置。
 
 运行 Emacs 31.0.90 兼容性编译和多次 warm startup 测量：
 
