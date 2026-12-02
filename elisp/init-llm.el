@@ -11,9 +11,24 @@
 
 ;;; Code:
 
+(declare-function agent-shell-cwd "agent-shell-project" ())
+
 (defvar zoro-skill-directories
   '("~/.gemini/config/skills/" "~/Documents/skills/")
   "Directories searched in order for optional local AI skills.")
+
+(defun zoro-agent-shell-filter-project-sessions (choices)
+  "Keep built-in choices and sessions matching the current project root."
+  (let ((project-dir (file-truename (directory-file-name (agent-shell-cwd)))))
+    (seq-filter
+     (lambda (choice)
+       (let ((token (cdr choice)))
+         (or (keywordp token)
+             (let ((session-cwd (alist-get 'cwd token)))
+               (and (stringp session-cwd)
+                    (equal (file-truename (directory-file-name session-cwd))
+                           project-dir))))))
+     choices)))
 
 (use-package agent-shell
   :ensure t
@@ -27,6 +42,7 @@
              '(agent-shell-omp-make-agent-config))))
   (agent-shell-preferred-agent-config '(preselect . antigravity))
   (agent-shell-session-restore-verbosity 'first-last)
+  (agent-shell-session-choices-function 'zoro-agent-shell-filter-project-sessions)
   (agent-shell-busy-indicator-frames "")
   (agent-shell-inhibit-system-sleep nil)
   (agent-shell-file-display-action
