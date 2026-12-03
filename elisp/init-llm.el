@@ -11,7 +11,10 @@
 
 ;;; Code:
 
+(defvar agent-shell--state)
 (declare-function agent-shell-cwd "agent-shell-project" ())
+(declare-function agent-shell-subscribe-to "agent-shell" (&rest args))
+(declare-function notifications-notify "notifications" (&rest params))
 
 (defvar zoro-skill-directories
   '("~/.gemini/config/skills/" "~/Documents/skills/")
@@ -30,10 +33,23 @@
                            project-dir))))))
      choices)))
 
+(defun zoro-agent-shell-notify-on-complete ()
+  "Notify when an `agent-shell' turn completes."
+  (agent-shell-subscribe-to
+   :shell-buffer (current-buffer)
+   :event 'turn-complete
+   :on-event (lambda (_event)
+               (unless noninteractive
+                 (notifications-notify
+                  :title (buffer-name)
+                  :body (or (alist-get :title (alist-get :session agent-shell--state))
+                            "Done"))))))
+
 (use-package agent-shell
   :ensure t
   :defer t
   :bind (("C-z a" . agent-shell))
+  :hook (agent-shell-mode . zoro-agent-shell-notify-on-complete)
   :custom
   (agent-shell-header-style 'text)
   (agent-shell-agent-configs
