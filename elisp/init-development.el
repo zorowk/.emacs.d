@@ -66,7 +66,14 @@
             yaml-ts-mode))
   (setopt treesit-auto-install-grammar 'ask)
   (setopt treesit-extra-load-path
-          (list (expand-file-name "tree-sitter" user-emacs-directory))))
+          (list (expand-file-name "tree-sitter" user-emacs-directory)))
+  (with-eval-after-load 'treesit
+    (add-to-list 'treesit-language-source-alist
+                 '(qmljs "https://github.com/yuja/tree-sitter-qmljs"))))
+
+(use-package qml-ts-mode
+  :vc (:url "https://github.com/xhcoding/qml-ts-mode" :rev :newest)
+  :mode "\\.qml\\'")
 
 (provide 'init-development)
 ;;; init-development.el ends here
