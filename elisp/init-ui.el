@@ -98,6 +98,9 @@
 
 (setq mode-line-compact 'long
       mode-line-collapse-minor-modes '(not)
+      underline-line-scaling-flag t
+      overline-line-scaling-flag t
+      strike-through-line-scaling-flag t
       scroll-margin 1
       scroll-conservatively 101
       mouse-wheel-progressive-speed nil)

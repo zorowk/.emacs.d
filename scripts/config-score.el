@@ -95,7 +95,7 @@
                (+ (if (zoro-score-match-p "package-install-upgrade-built-in nil" "elisp/init-package.el") 4 0)
                   (if (= use-package-count origin-count) 5 0)
                   (if (not (string-match-p "straight-use-package\\|quelpa\\|package-enable-at-startup t" all-elisp)) 3 0)
-                  (if (string-match-p "Emacs 31 内置" readme) 3 0))
+                  (if (string-match-p "Emacs 32 内置" readme) 3 0))
                (format "%d/%d package declarations explicitly use :ensure/:vc; built-in package replacement disabled"
                        origin-count use-package-count))
          (list "Dependency discipline" 10

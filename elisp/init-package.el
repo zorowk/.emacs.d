@@ -7,7 +7,7 @@
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 
 ;;; Commentary:
-;; Use package.el and use-package bundled with Emacs 31.  Package declarations
+;; Use package.el and use-package bundled with Emacs 32.  Package declarations
 ;; explicitly distinguish built-in packages (`:ensure nil') from packages
 ;; installed from GNU ELPA, NonGNU ELPA, or MELPA (`:ensure t').
 
@@ -23,7 +23,7 @@
         ("melpa" . 10))
       package-pinned-packages
       '((crux . "melpa"))
-      ;; Never replace a library bundled with Emacs 31 merely because an
+      ;; Never replace a library bundled with Emacs 32 merely because an
       ;; archive carries a newer version.
       package-install-upgrade-built-in nil)
 

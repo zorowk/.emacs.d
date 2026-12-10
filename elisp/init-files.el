@@ -12,13 +12,11 @@
 ;;; Code:
 
 ;; Emacs 32 owns the standard Markdown associations and grammar fallback.
-;; Extend that same dispatch to less common suffixes; Emacs 31 uses text-mode.
+;; Extend that same dispatch to less common suffixes.
 (dolist (suffix '("mkd" "mdown" "mkdn" "mdwn" "Rmd"))
   (add-to-list 'auto-mode-alist
                (cons (concat "\\." suffix "\\'")
-                     (if (fboundp 'markdown-ts-mode-maybe)
-                         #'markdown-ts-mode-maybe
-                       #'text-mode))))
+                     #'markdown-ts-mode-maybe)))
 
 (use-package recentf
   :ensure nil

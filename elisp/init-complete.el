@@ -24,8 +24,6 @@
      :documentHighlightProvider
      :foldingRangeProvider))
   :config
-  (keymap-set eglot-mode-map "C-c l a"
-              (if (fboundp 'refactor) #'refactor 'eglot-code-actions))
   (add-to-list 'eglot-server-programs
                '((c-mode c-ts-mode c++-mode c++-ts-mode) .
                  ("clangd"
@@ -44,6 +42,8 @@
   :bind (:map eglot-mode-map
               ("M-." . xref-find-definitions)
               ("M-," . xref-go-back)
+              ("C-c l a" . refactor)
+              ("C-c l n" . refactor-rename)
               ("C-c l i" . eglot-find-implementation)
               ("M-i" . eglot-find-declaration)
               ("C-M-." . xref-find-apropos)

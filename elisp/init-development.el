@@ -13,8 +13,9 @@
 
 (use-package outline
   :ensure nil
-  ;; Emacs Lisp already recognizes conventional `;;; Heading' sections.
-  :hook (emacs-lisp-mode . outline-minor-mode))
+  :hook (prog-mode . outline-minor-mode)
+  :custom
+  (outline-use-comment-regexp t))
 
 (use-package project
   :ensure nil
@@ -59,6 +60,7 @@
             java-ts-mode
             js-ts-mode
             json-ts-mode
+            markdown-ts-mode
             python-ts-mode
             rust-ts-mode
             typescript-ts-mode

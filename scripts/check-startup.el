@@ -8,8 +8,8 @@
 
 (require 'seq)
 
-(unless (version<= "31.0.90" emacs-version)
-  (error "Emacs %s is older than the required 31.0.90 baseline" emacs-version))
+(unless (version<= "32.0" emacs-version)
+  (error "Emacs %s is older than the required 32.0 baseline" emacs-version))
 
 (dolist (feature '(init-const init-package init-ui init-core init-files
                    init-development init-search init-edit init-shell init-dired

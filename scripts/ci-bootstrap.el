@@ -60,8 +60,8 @@
   (setq package-user-dir (file-name-as-directory package-directory)))
 (add-to-list 'load-path (expand-file-name "elisp" zoro-ci-root))
 
-(unless (version<= "31.0.90" emacs-version)
-  (error "Emacs %s is older than the required 31.0.90 baseline" emacs-version))
+(unless (version<= "32.0" emacs-version)
+  (error "Emacs %s is older than the required 32.0 baseline" emacs-version))
 
 (load (expand-file-name "early-init.el" zoro-ci-root) nil nil t)
 (require 'package)

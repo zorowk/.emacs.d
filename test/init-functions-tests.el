@@ -9,7 +9,7 @@
 (require 'test-helper)
 
 (ert-deftest zoro-version-baseline-accepts-current-emacs ()
-  (should (version<= "31.0.90" emacs-version)))
+  (should (version<= "32.0" emacs-version)))
 
 (ert-deftest zoro-system-theme-defers-when-package-is-unavailable ()
   (let ((custom-enabled-themes '(existing-theme))

@@ -150,6 +150,7 @@ thread root so TAB behaves consistently anywhere in a thread."
       (nnimap-server-port 993) ; imaps
       (nnimap-authenticator xoauth2)
       (nnimap-user ,user-mail-address)
+      (nnimap-native-utf8 t)
       (nnimap-mailbox-list ("INBOX" "[Gmail]/Sent Mail" "[Gmail]/All Mail" "[Gmail]/Trash" "[Gmail]/Spam"))
       (nnimap-expunge-on-delete t)
       ;; Archive messages into yearly Archive folders upon pressing

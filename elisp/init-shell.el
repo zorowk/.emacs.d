@@ -76,5 +76,11 @@
        (kill-buffer errors)
        (message "Could not start login shell: %s" (error-message-string err))))))
 
+(use-package eshell
+  :ensure nil
+  :defer t
+  :custom
+  (eshell-lexical-binding t))
+
 (provide 'init-shell)
 ;;; init-shell.el ends here

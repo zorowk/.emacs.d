@@ -1,6 +1,6 @@
 # Emacs Configuration
 
-面向日常编程、Org/Denote 笔记和阅读写作的个人 Emacs 配置，最低支持 Emacs 31.0.90。
+面向日常编程、Org/Denote 笔记和阅读写作的个人 Emacs 配置，最低支持 Emacs 32.0。
 使用 Emacs 内置的 `package.el` 和 `use-package` 管理第三方包。
 
 本配置源自 [M-EMACS](https://github.com/MatthewZMD/.emacs.d)，保留 Mingde
@@ -77,7 +77,7 @@ Hyperbole 仍会加载其内置的 `hywiki.el` 定义，但不会初始化或扫
 2. 运行 `M-x package-upgrade-all` 升级 package.el 管理的包。
 3. 重启 Emacs，并执行下面的批处理启动检查。
 
-配置以明确的 `:ensure`/`:vc` 声明、软件源优先级和 Emacs 31 内置库优先策略保持
+配置以明确的 `:ensure`/`:vc` 声明、软件源优先级和 Emacs 32 内置库优先策略保持
 包管理路径单一。
 
 ## 验证

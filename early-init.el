@@ -11,8 +11,8 @@
 
 ;;; Code:
 
-(when (version< emacs-version "31.0.90")
-  (error "This configuration requires Emacs 31.0.90 or newer"))
+(when (version< emacs-version "32.0")
+  (error "This configuration requires Emacs 32.0 or newer"))
 
 (defvar zoro-system-themes
   '((light . modus-operandi-tinted)
