@@ -11,8 +11,39 @@
 
 (require 'init-const)
 
+(defvar shr-max-width)
+(defvar shr-use-colors)
+(defvar shr-use-fonts)
+
 (declare-function gnus-article-add-buttons "gnus-art" ())
 (declare-function gnus-agent-expire "gnus-agent" (&optional articles group force))
+(declare-function gnus-gather-threads-by-references "gnus-sum" (threads))
+(declare-function gnus-summary-hide-thread "gnus-sum" ())
+(declare-function gnus-summary-show-thread "gnus-sum" ())
+(declare-function gnus-summary-thread-level "gnus-sum" (&optional number))
+(declare-function gnus-summary-top-thread "gnus-sum" ())
+
+(defun zoro-gnus-summary-toggle-thread ()
+  "Toggle visibility of the thread at point in a Gnus summary buffer.
+When called on a leaf inside an expanded thread, collapse from the
+thread root so TAB behaves consistently anywhere in a thread."
+  (interactive)
+  (unless (gnus-summary-show-thread)
+    (gnus-summary-hide-thread)
+    (when (and (not (eq (get-char-property (line-end-position) 'invisible)
+                        'gnus-sum))
+               (> (gnus-summary-thread-level) 0))
+      (gnus-summary-top-thread)
+      (gnus-summary-hide-thread))))
+
+(defun zoro-gnus-article-setup ()
+  "Apply quiet book-page typography locally inside Gnus article buffers."
+  (setq-local fill-column 74)
+  (setq-local left-margin-width 2)
+  (setq-local line-spacing 0.15)
+  (setq-local shr-max-width 74)
+  (setq-local shr-use-colors nil)
+  (setq-local shr-use-fonts nil))
 
 ;; Topic mode lives in its own library, rather than gnus.el.
 (use-package gnus-topic
@@ -22,6 +53,8 @@
 (use-package gnus-sum
   :ensure nil
   :bind (:map gnus-summary-mode-map
+              ("TAB" . zoro-gnus-summary-toggle-thread)
+              ("<tab>" . zoro-gnus-summary-toggle-thread)
               ("S-RET" . gnus-summary-scroll-down)
               ("<S-return>" . gnus-summary-scroll-down)))
 
@@ -33,7 +66,9 @@
   ;; (info "(gnus) Don't Panic")
   :bind (("C-z g" . gnus))
   :hook
-  (;; Display a `fill-column' indicator in Message mode.
+  (;; Calm typography and bounded reading width in Article buffers.
+   (gnus-article-mode . zoro-gnus-article-setup)
+   ;; Display a `fill-column' indicator in Message mode.
    (message-mode . display-fill-column-indicator-mode)
    ;; Enable Flyspell for on-the-fly spell checking.
    (message-mode . flyspell-mode))
@@ -65,24 +100,31 @@
   (setq gnus-interactive-exit nil)
   (setq gnus-select-method '(nnnil ""))
 
-  ;; Gnus summary theme: visible status marks, aligned dates, and
-  ;; low-noise Unicode thread glyphs.
-  ;; Status columns: %U read mark, %R reply/secondary mark,
-  ;; %O download mark, %z score mark.
-  (setq gnus-unread-mark ?U)
+  ;; Tufte-inspired hierarchy: high-signal tabular Group/Summary lists with
+  ;; muted structural scaffolding, collapsed threads by default, and a quiet
+  ;; reading page in Article buffers.
+  (setq gnus-face-1 'shadow)
+  (setq gnus-unread-mark ?\s)
   (setq gnus-dormant-mark ?D)
-  (setq gnus-sum-thread-tree-root "● ")
+  (setq gnus-thread-hide-subtree t)
+  (setq gnus-summary-thread-gathering-function
+        #'gnus-gather-threads-by-references)
+  (setq gnus-sum-thread-tree-root "")
   (setq gnus-sum-thread-tree-false-root "○ ")
-  (setq gnus-sum-thread-tree-single-indent "  ")
-  (setq gnus-sum-thread-tree-vertical "│ ")
+  (setq gnus-sum-thread-tree-single-indent "")
+  (setq gnus-sum-thread-tree-indent "   ")
+  (setq gnus-sum-thread-tree-vertical "│  ")
   (setq gnus-sum-thread-tree-leaf-with-other "├─ ")
   (setq gnus-sum-thread-tree-single-leaf "└─ ")
-  (setq gnus-summary-line-format "%U%R%O%z  %-12&user-date;  %-24,24f  %B%S\n")
+  (setq gnus-summary-same-subject "")
+  (setq gnus-summary-line-format
+        "%U%R %1{%-5&user-date;%} %1{%3t%}  %1{%B%}%-16,16f  %s\n")
   (setq gnus-user-date-format-alist
-   '(((gnus-seconds-today) . "Today %H:%M")
-     ((+ 86400 (gnus-seconds-today)) . "Yday  %H:%M")
-     ((gnus-seconds-year) . "%m-%d %H:%M")
-     (t . "%Y-%m-%d")))
+   '(((gnus-seconds-today) . "%H:%M")
+     ((gnus-seconds-year) . "%m-%d")
+     (t . "%y-%m")))
+  (setq gnus-group-line-format "%p%P%5y  %(%G%)\n")
+  (setq gnus-topic-line-format "%i%(%{%n%}%)  %1{%A%}%v\n")
 
   ;; Configure mail and news sources.
   (setq gnus-secondary-select-methods
@@ -198,21 +240,19 @@
    '(gnus-summary-high-ticked ((t (:inherit warning :weight bold))))
    '(gnus-summary-low-ticked ((t (:inherit warning))))
    '(gnus-summary-cancelled ((t (:inherit error :strike-through t))))
-   '(gnus-header-name
-     ((t (:inherit font-lock-keyword-face :weight bold))))
+   '(gnus-header-name ((t (:inherit shadow))))
    '(gnus-header-content ((t (:inherit default))))
-   '(gnus-header-from
-     ((t (:inherit font-lock-variable-name-face :weight bold))))
-   '(gnus-header-subject
-     ((t (:inherit font-lock-function-name-face :weight bold))))
-   '(gnus-header-newsgroups ((t (:inherit font-lock-string-face))))
+   '(gnus-header-from ((t (:inherit default))))
+   '(gnus-header-subject ((t (:inherit default :weight bold))))
+   '(gnus-header-newsgroups ((t (:inherit shadow))))
+   '(gnus-cite-1 ((t (:inherit shadow))))
    '(gnus-signature ((t (:inherit shadow)))))
   (setq gnus-visible-headers
         (mapconcat #'identity
                    '("^From:" "^Subject:" "^Date:" "^Newsgroups:" "^To:" "^Cc:")
                    "\\|"))
+  (setq gnus-treat-hide-citation-maybe t)
   (add-hook 'gnus-article-prepare-hook #'gnus-article-add-buttons)
-  (setq gnus-article-margin 2)
   (auth-source-xoauth2-plugin-mode t))
 
 (provide 'init-gnus)
