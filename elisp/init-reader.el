@@ -7,17 +7,53 @@
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 
 ;;; Commentary:
-;; Configure Dictionary, Nov, Elfeed, and Elpher.
+;; Configure Dictionary, EWW, Nov, Elfeed, and Elpher.
 
 ;;; Code:
 
-(setq dictionary-use-single-buffer t)
-(setq dictionary-server "dict.tw")
-(global-set-key (kbd "C-c s") #'dictionary-lookup-definition)
+(use-package dictionary
+  :ensure nil
+  :defer t
+  :bind ("C-c s" . dictionary-lookup-definition)
+  :hook (dictionary-mode
+         . (lambda ()
+             (visual-line-mode 1)
+             (setq-local left-margin-width 2)
+             (setq-local line-spacing 0.15)
+             (set-window-margins nil 2)))
+  :init
+  (add-to-list 'display-buffer-alist
+               '((or "\\`\\*Dictionary\\*\\'"
+                     (derived-mode . dictionary-mode))
+                 (display-buffer-in-side-window)
+                 (side . right)
+                 (slot . 0)
+                 (window-width . 42)))
+  :custom
+  (dictionary-use-single-buffer t)
+  (dictionary-server "dict.tw")
+  (dictionary-create-buttons nil))
+
+(use-package eww
+  :ensure nil
+  :defer t
+  :bind ("C-z w" . eww)
+  :custom
+  (eww-auto-rename-buffer 'title)
+  (eww-header-line-format " %t")
+  (eww-bookmarks-directory (expand-file-name "eww/" user-emacs-directory))
+  (eww-readable-urls
+   '(("duckduckgo\\.com\\|news\\.ycombinator\\.com\\|lobste\\.rs" . nil)
+     (".*" . t)))
+  :config
+  (make-directory eww-bookmarks-directory t))
 
 (use-package nov
   :ensure t
   :defer t
+  :custom
+  (nov-text-width t)
+  (nov-variable-pitch nil)
   :init
   (add-to-list 'auto-mode-alist '("\\.epub\\'" . nov-mode)))
 
@@ -82,7 +118,9 @@
 
   (elfeed-db-directory (expand-file-name "elfeed" user-emacs-directory))
   (elfeed-save-multiple-enclosures-without-asking t)
+  (elfeed-search-filter "@1-month-ago +unread")
   (elfeed-search-title-min-width 45)
+  (elfeed-search-title-max-width 90)
   :config
   (advice-add 'elfeed-search--column-tags :filter-return #'my/elfeed-hide-unread-tag))
 

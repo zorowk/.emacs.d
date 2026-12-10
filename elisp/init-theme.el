@@ -109,9 +109,16 @@
 (use-package olivetti
   :ensure t
   :hook
-  (((eww-after-render nov-mode)
+  ((nov-mode
     . (lambda ()
-        (setq-local olivetti-body-width 120)
+        (visual-line-mode 1)
+        (setq-local olivetti-body-width 80)
+        (setq-local line-spacing 0.2)
+        (olivetti-mode 1)))
+   ((eww-mode elfeed-show-mode)
+    . (lambda ()
+        (setq-local olivetti-body-width 82)
+        (setq-local line-spacing 0.15)
         (olivetti-mode 1)))
    ((Info-mode elpher-mode)
     . (lambda ()
