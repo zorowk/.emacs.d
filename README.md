@@ -124,7 +124,7 @@ Vertico、Orderless 等补全组件的职责边界。已确认但尚未修复的
 CI 只验证仓库内的基础配置，不要求安装个人技能。可在本机用同一命令验证完整集成，或预先设置
 `(setq zoro-skill-directories nil)` 验证缺少技能时的基础配置。
 
-运行 Emacs 31.0.90 兼容性编译和多次 warm startup 测量：
+运行字节编译和多次 warm startup 测量：
 
 ```sh
 emacs --batch -Q -l scripts/byte-compile-config.el
@@ -135,8 +135,7 @@ scripts/run-startup-benchmark.sh
 最慢一次和 2000ms 安全上限；可通过 `ZORO_STARTUP_RUNS` 与
 `ZORO_STARTUP_MAX_MS` 调整。
 
-GitHub Actions 同时验证最低基线 `release-snapshot`（不低于 31.0.90）和最新开发快照。
-最低基线为必过任务，最新快照暂为前瞻性允许失败任务。每次运行都把九维、满分 100 的证据
+GitHub Actions 验证最新开发快照 `snapshot` 作为必过任务。每次运行都把九维、满分 100 的证据
 评分写入 Job Summary；评分规则位于 `scripts/config-score.el`，不会隐藏在 workflow 中。
 
 运行时产生的 `agent/`、`elpa/`、`projects` 和其他历史/缓存文件均被 Git 忽略；仓库只
