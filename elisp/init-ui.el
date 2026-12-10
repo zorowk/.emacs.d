@@ -87,13 +87,17 @@
 
 (add-hook 'prog-mode-hook #'display-line-numbers-mode)
 (column-number-mode 1)
+(setq display-time-default-load-average nil
+      display-time-24hr-format t
+      display-time-mail-string "")
 (unless noninteractive
   (display-time-mode 1)
   (pixel-scroll-precision-mode 1))
 
 (setopt project-mode-line 'non-remote)
 
-(setq mode-line-collapse-minor-modes '(not)
+(setq mode-line-compact 'long
+      mode-line-collapse-minor-modes '(not)
       scroll-margin 1
       scroll-conservatively 101
       mouse-wheel-progressive-speed nil)
@@ -114,10 +118,11 @@
    mode-line-modes
    "  "
    mode-line-position
-   mode-line-format-right-align
-   mode-line-mule-info
-   mode-line-client
-   mode-line-misc-info
+   (:eval (when (mode-line-window-selected-p)
+            '(""
+              mode-line-format-right-align
+              mode-line-client
+              mode-line-misc-info)))
    mode-line-end-spaces))
 
 (provide 'init-ui)
