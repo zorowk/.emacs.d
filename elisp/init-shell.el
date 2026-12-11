@@ -7,7 +7,7 @@
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 
 ;;; Commentary:
-;; Import environment variables asynchronously for graphical sessions on Linux and macOS.
+;; Import environment variables asynchronously for graphical and daemon sessions on Linux and macOS.
 
 ;;; Code:
 

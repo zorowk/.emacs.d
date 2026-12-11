@@ -69,7 +69,7 @@
 
 ;;; Interactive startup
 (unless noninteractive
-  (when (display-graphic-p)
+  (when (or (display-graphic-p) (daemonp))
     (zoro-import-shell-environment))
   (zoro-dashboard-load))
 
