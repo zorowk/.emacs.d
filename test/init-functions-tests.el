@@ -389,11 +389,11 @@
             (with-temp-file file (insert "fixture\n")))
           ;; Run the configured shell pipeline with stand-ins for the TeX
           ;; tools.  Only the PDF creation is simulated; cleanup runs normally.
-          (dolist (tool '("xelatex" "bibtex" "makeindex"))
+          (dolist (tool '("lualatex" "bibtex" "makeindex"))
             (let ((file (expand-file-name tool tools)))
               (with-temp-file file
                 (insert "#!/bin/sh\n")
-                (if (equal tool "xelatex")
+                (if (equal tool "lualatex")
                     (insert "for argument do source=$argument; done\n"
                             ": > \"${source%.tex}.pdf\"\n")
                   (insert "exit 0\n")))
@@ -404,6 +404,31 @@
           (should-not (file-exists-p "paper draft.out"))
           (dolist (file preserved)
             (should (file-exists-p file))))
+      (delete-directory directory t))))
+
+(ert-deftest zoro-org-pdf-compilation-uses-org-latex-compiler ()
+  (require 'ox-latex)
+  (let* ((directory (make-temp-file "zoro-latex-compiler-" t))
+         (default-directory (file-name-as-directory directory))
+         (tools (expand-file-name "tools/" directory))
+         (process-environment (copy-sequence process-environment))
+         (org-latex-compiler "xelatex"))
+    (unwind-protect
+        (progn
+          (make-directory tools)
+          (with-temp-file "sample.tex"
+            (insert "\\documentclass{article}\n\\begin{document}ok\\end{document}\n"))
+          (dolist (tool '("xelatex" "bibtex" "makeindex"))
+            (let ((file (expand-file-name tool tools)))
+              (with-temp-file file
+                (insert "#!/bin/sh\n")
+                (if (equal tool "xelatex")
+                    (insert "for argument do source=$argument; done\n"
+                            ": > \"${source%.tex}.pdf\"\n")
+                  (insert "exit 0\n")))
+              (set-file-modes file #o700)))
+          (setenv "PATH" (concat tools path-separator (getenv "PATH")))
+          (should (file-exists-p (org-latex-compile "sample.tex"))))
       (delete-directory directory t))))
 
 (provide 'init-functions-tests)

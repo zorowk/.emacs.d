@@ -108,7 +108,7 @@ by Org before the current buffer is saved."
   (org-agenda-start-on-weekday nil)
   (org-latex-pdf-process
     (let
-      ((cmd (concat "xelatex -shell-escape -interaction nonstopmode"
+      ((cmd (concat "%latex -shell-escape -interaction nonstopmode"
             " -output-directory %o %f")))
       (list cmd
         "cd %o; if test -r %b.idx; then makeindex %b.idx; fi"
@@ -120,7 +120,7 @@ by Org before the current buffer is saved."
   (org-latex-logfiles-extensions
    '("aux" "bcf" "fdb_latexmk" "fls" "figlist" "idx" "nav" "out"
      "ptc" "run.xml" "snm" "toc" "vrb" "xdv"))
-  (org-latex-compiler "xelatex")
+  (org-latex-compiler "lualatex")
   (org-preview-latex-default-process 'xelatex)
   :config
   (add-to-list 'org-latex-packages-alist '("" "listings"))
