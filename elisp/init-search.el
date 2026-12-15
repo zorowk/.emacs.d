@@ -16,10 +16,6 @@
 ;; Vertico displays standard completing-read candidates vertically.
 (use-package vertico
   :ensure t
-  :bind (:map vertico-map
-              ("?" . minibuffer-completion-help)
-              ("M-RET" . minibuffer-force-complete-and-exit)
-              ("M-TAB" . minibuffer-complete))
   :custom
   (vertico-scroll-margin 0)
   (vertico-count 20)
@@ -27,6 +23,16 @@
   (vertico-cycle t)
   :init
   (vertico-mode))
+
+;; Navigate and trim directory segments cleanly during file completion.
+(use-package vertico-directory
+  :ensure vertico
+  :after vertico
+  :bind (:map vertico-map
+              ("RET" . vertico-directory-enter)
+              ("DEL" . vertico-directory-delete-char)
+              ("M-DEL" . vertico-directory-delete-word))
+  :hook (rfn-eshadow-update-overlay . vertico-directory-tidy))
 
 ;; Savehist persists minibuffer history; Vertico uses it when sorting candidates.
 (use-package savehist
@@ -60,6 +66,9 @@
   :custom
   ;; `basic' is the fallback required by some dynamic completion tables.
   (completion-styles '(orderless basic))
+  ;; Clear Emacs built-in category defaults so Orderless applies to buffers,
+  ;; project files, xref locations, and symbol help as well.
+  (completion-category-defaults nil)
   ;; File completion keeps partial paths and wildcard support.  Eglot candidates
   ;; use Orderless instead of Eglot's built-in flex style.
   (completion-category-overrides '((file (styles partial-completion))
@@ -91,6 +100,7 @@
          ("C-x 5 b" . consult-buffer-other-frame)
          ("C-x t b" . consult-buffer-other-tab)
          ("C-x r b" . consult-bookmark)
+         ("C-x p b" . consult-project-buffer)
          ("M-#" . consult-register-load)
          ("M-'" . consult-register-store)
          ("C-M-#" . consult-register)

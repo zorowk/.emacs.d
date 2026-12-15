@@ -69,7 +69,7 @@
   :config
   (show-paren-mode 1))
 
-(when (and (eq system-type 'gnu/linux) (display-graphic-p))
+(when (and (eq system-type 'gnu/linux) (or (display-graphic-p) (daemonp)))
   ;; Let the graphical backend handle clipboard and primary selections.
   (setq select-enable-clipboard t
         select-enable-primary t))

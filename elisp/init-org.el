@@ -14,6 +14,7 @@
 (require 'init-const)
 
 (defvar org-latex-packages-alist)
+(defvar org-latex-src-block-backend)
 
 (defun zoro-org-decide-line-range (file begin end)
   "Return an Org :lines range in FILE delimited by BEGIN and END.
@@ -68,10 +69,21 @@ by Org before the current buffer is saved."
   (add-hook 'before-save-hook #'zoro-org-update-include-ranges nil t))
 
 (defun zoro-org-export-toggle-syntax-highlight ()
-  "Use minted syntax highlighting for the current Org export buffer."
+  "Toggle Org LaTeX syntax highlighting between `minted' and `listings' locally."
   (interactive)
-  (setq-local org-latex-src-block-backend 'minted)
-  (add-to-list 'org-latex-packages-alist '("newfloat" "minted")))
+  (let ((minted-entry '("newfloat" "minted")))
+    (if (eq org-latex-src-block-backend 'minted)
+        (progn
+          (setq-local org-latex-src-block-backend 'listings)
+          (setq-local org-latex-packages-alist
+                      (remove minted-entry org-latex-packages-alist))
+          (message "Org LaTeX syntax highlighting: listings"))
+      (setq-local org-latex-src-block-backend 'minted)
+      (setq-local org-latex-packages-alist
+                  (if (member minted-entry org-latex-packages-alist)
+                      org-latex-packages-alist
+                    (cons minted-entry org-latex-packages-alist)))
+      (message "Org LaTeX syntax highlighting: minted"))))
 
 (defun zoro-org-table-insert-vertical-hline ()
   "Insert a LaTeX table alignment attribute with vertical rules."

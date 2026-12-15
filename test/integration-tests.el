@@ -40,6 +40,8 @@
 
 (ert-deftest zoro-integration-completion-roles-are-explicit ()
   (should (equal completion-styles '(orderless basic)))
+  (dolist (category '(buffer project-file xref-location symbol-help))
+    (should-not (assq category completion-category-defaults)))
   (should (equal (alist-get 'file completion-category-overrides)
                  '((styles partial-completion))))
   (should (equal (alist-get 'eglot-capf completion-category-overrides)
@@ -133,6 +135,36 @@
         (call-interactively (key-binding (kbd "M-RET"))))
       (should org-fallback-called))))
 
+(ert-deftest zoro-integration-hyperbole-and-search-avoid-key-collisions ()
+  (require 'hyperbole)
+  (require 'vertico)
+  (require 'consult)
+  (require 'org)
+  (require 'magit)
+  (should (eq (lookup-key hyperbole-mode-map (kbd "C-<return>")) #'hkey-either))
+  (should (eq (lookup-key hyperbole-mode-map (kbd "C-RET")) #'hkey-either))
+  (should-not (lookup-key hyperbole-mode-map (kbd "M-RET")))
+  (should-not (lookup-key hyperbole-mode-map (kbd "M-<return>")))
+  (should-not (lookup-key hyperbole-mode-map (kbd "C-c RET")))
+  (should-not (lookup-key hyperbole-mode-map (kbd "C-c .")))
+  (should-not (lookup-key hyperbole-mode-map (kbd "C-c /")))
+  (with-temp-buffer
+    (org-mode)
+    (should (eq (key-binding (kbd "M-RET")) #'org-meta-return))
+    (should (eq (key-binding (kbd "C-c .")) #'org-timestamp))
+    (should (eq (key-binding (kbd "C-c /")) #'org-sparse-tree)))
+  (with-temp-buffer
+    (emacs-lisp-mode)
+    (should (eq (key-binding (kbd "C-c RET")) #'crux-smart-open-line)))
+  (with-temp-buffer
+    (magit-status-mode)
+    (should (eq (key-binding (kbd "M-RET")) #'magit-diff-visit-file-other-window)))
+  (should (eq (lookup-key vertico-map (kbd "M-RET")) #'vertico-exit-input))
+  (should (eq (lookup-key vertico-map (kbd "TAB")) #'vertico-insert))
+  (should-not (lookup-key vertico-map (kbd "?")))
+  (should (eq (lookup-key vertico-map (kbd "RET")) #'vertico-directory-enter))
+  (should (eq (lookup-key global-map (kbd "C-x p b")) #'consult-project-buffer)))
+
 (ert-deftest zoro-integration-hyperbole-data-stays-in-emacs-directory ()
   (should (equal hbmap:dir-user
                  (expand-file-name "hyperbole/" user-emacs-directory)))
@@ -158,6 +190,22 @@
                 "emacs-code-navigator/scripts/agent-shell-code-context.el"))
   (require 'agent-shell)
   (should (memq #'emacs-code-navigator-agent-shell-context agent-shell-context-sources)))
+
+(ert-deftest zoro-integration-recentf-excludes-internal-dirs-only ()
+  (require 'recentf)
+  (should-not (seq-some (lambda (re) (string-match-p re "/tmp/project/src/cache.c"))
+                        recentf-exclude))
+  (should-not (seq-some (lambda (re) (string-match-p re "/tmp/project/url_parser.py"))
+                        recentf-exclude))
+  (should (seq-some (lambda (re) (string-match-p re "/home/zoro/.cache/foo"))
+                    recentf-exclude))
+  (should (seq-some (lambda (re) (string-match-p re "/home/zoro/.emacs.d/url/cookies"))
+                    recentf-exclude)))
+
+(ert-deftest zoro-integration-selected-packages-and-popper-ownership ()
+  (should-not (package--removable-packages))
+  (should-not (member "\\*Dictionary\\*" popper-reference-buffers))
+  (should-not (memq 'dictionary-mode popper-reference-buffers)))
 
 (provide 'integration-tests)
 ;;; integration-tests.el ends here

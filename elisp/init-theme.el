@@ -45,6 +45,25 @@
   (unless noninteractive
     (pulsar-global-mode 1)))
 
+(defconst zoro-popper-hidden-buffers
+  '("^\\*Warnings\\*$"
+    "^\\*Compile-Log\\*$"
+    "^\\*Async-native-compile-log\\*$"
+    "^\\*Messages\\*$"
+    "\\*Detached Shell Command\\*")
+  "Popup buffer patterns hidden by default in Popper.")
+
+(defconst zoro-popper-passive-buffers
+  '("^\\*eldoc\\*$"
+    "^\\*TeX errors\\*$"
+    "\\*Shell Command Output\\*"
+    "\\*Async Shell Command\\*"
+    "[Oo]utput\\*"
+    TeX-special-mode
+    messages-buffer-mode
+    compilation-mode)
+  "Background popup buffer patterns shown without stealing focus.")
+
 (use-package popper
   :ensure t
   :demand t
@@ -53,40 +72,24 @@
          ("C-M-`" . popper-toggle-type))
   :init
   (setq popper-reference-buffers
-    '(;; Background diagnostics and output: show without selecting.
-      ("^\\*Warnings\\*$" . hide)
-      ("^\\*Compile-Log\\*$" . hide)
-      ("^\\*Async-native-compile-log\\*$" . hide)
-      ("^\\*Messages\\*$" . hide)
-      ("\\*Detached Shell Command\\*" . hide)
-      "^\\*evil-registers\\*"
-      "^\\*eldoc\\*"
-      "^\\*TeX errors\\*"
-      "\\*Shell Command Output\\*"
-      "\\*Async Shell Command\\*"
-      "[Oo]utput\\*"
-      TeX-special-mode
-      messages-buffer-mode
-      compilation-mode
-      ;; Interactive results, help, debuggers and REPLs: select on display.
-      "^\\*Backtrace\\*"
-      "^\\*Apropos"
-      "^\\*Occur\\*"
-      "^\\*xref\\*"
-      "^\\*Flymake diagnostics"
-      "^\\*Embark Collect \\(Live\\|Completions\\)\\*"
-      "^Calc:"
-      "^\\*ielm\\*"
-      "^\\*TeX Help\\*"
-      "^\\*gptel-ask\\*"
-      "\\*Dictionary\\*"
-      "\\*Completions\\*"
-      "^\\*Org QL View:notmuch-links\\*$"
-      helpful-mode
-      help-mode
-      pydoc-mode
-      inferior-python-mode
-      dictionary-mode))
+        (append
+         ;; Background diagnostics and output: show without selecting.
+         (mapcar (lambda (pattern) (cons pattern 'hide))
+                 zoro-popper-hidden-buffers)
+         zoro-popper-passive-buffers
+         ;; Interactive results, help, debuggers and REPLs: select on display.
+         '("^\\*Backtrace\\*"
+           "^\\*Apropos"
+           "^\\*Occur\\*"
+           "^\\*xref\\*"
+           "^\\*Flymake diagnostics"
+           "^\\*Embark Collect \\(Live\\|Completions\\)\\*"
+           "^Calc:"
+           "^\\*ielm\\*"
+           "^\\*TeX Help\\*"
+           "\\*Completions\\*"
+           help-mode
+           inferior-python-mode)))
   (setq popper-group-function #'popper-group-by-directory)
   (setq popper-window-height 0.33)
   :config
@@ -96,13 +99,12 @@
   ;; Keep background output from taking focus or redirecting process filters.
   ;; Interactive popups retain Popper's default selecting display action.
   (add-to-list 'display-buffer-alist
-               '((or . ("\\`\\*\\(Warnings\\|Compile-Log\\|Async-native-compile-log\\|Messages\\)\\*\\'"
-                        "\\*\\(Detached Shell Command\\|Shell Command Output\\|Async Shell Command\\)\\*"
-                        "\\`\\*\\(evil-registers\\|eldoc\\|TeX errors\\)\\*"
-                        "[Oo]utput\\*"
-                        (derived-mode . TeX-special-mode)
-                        (derived-mode . messages-buffer-mode)
-                        (derived-mode . compilation-mode)))
+               `((or . ,(mapcar (lambda (entry)
+                                  (if (symbolp entry)
+                                      `(derived-mode . ,entry)
+                                    entry))
+                                (append zoro-popper-hidden-buffers
+                                        zoro-popper-passive-buffers)))
                  (popper-display-popup-at-bottom))))
 
 

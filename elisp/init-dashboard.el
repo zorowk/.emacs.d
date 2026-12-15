@@ -167,7 +167,7 @@ The optional FRAME argument makes this suitable for resize hooks."
 
 (defvar-keymap zoro-dashboard-mode-map
   :parent special-mode-map
-  "q" #'save-buffers-kill-emacs
+  "q" #'quit-window
   "j" #'forward-button
   "k" #'backward-button
   "<down>" #'forward-button
@@ -210,11 +210,17 @@ The optional FRAME argument makes this suitable for resize hooks."
   (zoro-dashboard-mode)
   (zoro-dashboard-render))
 
+(defun zoro-dashboard--render-if-visible (&optional _frame)
+  "Re-render the dashboard when its buffer is displayed in a window."
+  (when-let* ((buffer (get-buffer "*dashboard*"))
+              ((get-buffer-window buffer t)))
+    (zoro-dashboard-render)))
+
 (setq initial-buffer-choice #'zoro-initial-dashboard-buffer)
 (unless (keymapp (key-binding (kbd "C-z")))
   (global-set-key (kbd "C-z") (make-sparse-keymap)))
 (global-set-key (kbd "C-z d") #'zoro-open-dashboard)
-(add-hook 'window-size-change-functions #'zoro-dashboard-render 100)
+(add-hook 'window-size-change-functions #'zoro-dashboard--render-if-visible 100)
 (add-hook 'after-init-hook #'zoro-dashboard-report-startup 100)
 
 (provide 'init-dashboard)

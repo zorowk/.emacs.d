@@ -30,16 +30,17 @@
   (recentf-exclude `(,(regexp-quote
                        (file-name-as-directory
                         (expand-file-name package-user-dir)))
-                     ".cache"
-                     ".cask"
-                     ".elfeed"
-                     "bookmarks"
-                     "cache"
-                     "ido.*"
-                     "persp-confs"
-                     "recentf"
-                     "url"
-                     "COMMIT_EDITMSG\\'")))
+                     "/\\.cache/"
+                     "/\\.cask/"
+                     "/\\.elfeed/"
+                     "/elfeed/"
+                     "/eln-cache/"
+                     "/bookmarks\\(\\.eld\\)?\\'"
+                     "/ido\\.last\\'"
+                     "/persp-confs/"
+                     "/recentf\\(\\.eld\\)?\\'"
+                     "/url/"
+                     "/COMMIT_EDITMSG\\'")))
 
 (setopt save-place-autosave-interval 300)
 (save-place-mode 1)

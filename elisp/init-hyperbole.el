@@ -9,7 +9,9 @@
 
 ;;; Code:
 
+(declare-function hkey-either "hmouse-drv" (&optional arg))
 (declare-function hywiki-init "hywiki" ())
+(defvar hyperbole-mode-map)
 
 (use-package hyperbole
   :ensure t
@@ -34,7 +36,13 @@
   :config
   (remove-hook 'after-init-hook #'hywiki-init)
   (hywiki-mode 0)
-  (hyperbole-mode 1))
+  (hyperbole-mode 1)
+  ;; Keep Hyperbole's minor-mode map from shadowing Vertico, Magit, Org, and Crux.
+  (dolist (key '("M-RET" "M-<return>" "ESC RET" "ESC <return>"
+                 "C-c RET" "C-c ." "C-c /"))
+    (keymap-unset hyperbole-mode-map key t))
+  (keymap-set hyperbole-mode-map "C-<return>" #'hkey-either)
+  (keymap-set hyperbole-mode-map "C-RET" #'hkey-either))
 
 (provide 'init-hyperbole)
 ;;; init-hyperbole.el ends here

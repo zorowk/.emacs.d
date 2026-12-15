@@ -117,6 +117,20 @@
     (should (local-variable-p 'before-save-hook))
     (should (memq #'zoro-org-update-include-ranges before-save-hook))))
 
+(ert-deftest zoro-org-toggle-syntax-highlight-is-reversible-and-buffer-local ()
+  (require 'ox-latex)
+  (let ((global-packages (copy-sequence (default-value 'org-latex-packages-alist)))
+        (global-backend (default-value 'org-latex-src-block-backend)))
+    (with-temp-buffer
+      (zoro-org-export-toggle-syntax-highlight)
+      (should (eq org-latex-src-block-backend 'minted))
+      (should (member '("newfloat" "minted") org-latex-packages-alist))
+      (should (equal (default-value 'org-latex-packages-alist) global-packages))
+      (should (eq (default-value 'org-latex-src-block-backend) global-backend))
+      (zoro-org-export-toggle-syntax-highlight)
+      (should (eq org-latex-src-block-backend 'listings))
+      (should-not (member '("newfloat" "minted") org-latex-packages-alist)))))
+
 (ert-deftest zoro-tempo-match-tag-finds-angle-prefixed-tag ()
   (with-temp-buffer
     (emacs-lisp-mode)
@@ -130,7 +144,15 @@
     (should (member '(zoro-tempo-prog-tags) tempo-local-tags))
     (should (member '(zoro-tempo-lisp-tags) tempo-local-tags))
     (should (eq tempo-match-finder #'zoro-tempo--match-tag))
-    (should (local-variable-p 'tempo-match-finder))))
+    (should (local-variable-p 'tempo-match-finder)))
+  (with-temp-buffer
+    (let ((major-mode 'c-ts-mode))
+      (zoro-tempo-setup)
+      (should (member '(zoro-tempo-c-tags) tempo-local-tags))))
+  (with-temp-buffer
+    (let ((major-mode 'java-ts-mode))
+      (zoro-tempo-setup)
+      (should (member '(zoro-tempo-java-tags) tempo-local-tags)))))
 
 (ert-deftest zoro-tempo-latex-matrix-honors-requested-shape ()
   (let ((numbers '(2 3)) completion-arguments)
@@ -303,6 +325,18 @@
     (unwind-protect
         (should (eq first second))
       (kill-buffer first))))
+
+(ert-deftest zoro-dashboard-quit-and-invisible-resize-are-safe ()
+  (should (eq (keymap-lookup zoro-dashboard-mode-map "q") #'quit-window))
+  (let ((buffer (zoro-initial-dashboard-buffer))
+        rendered)
+    (unwind-protect
+        (cl-letf (((symbol-function 'get-buffer-window) (lambda (&rest _) nil))
+                  ((symbol-function 'zoro-dashboard-render)
+                   (lambda (&rest _) (setq rendered t))))
+          (zoro-dashboard--render-if-visible)
+          (should-not rendered))
+      (kill-buffer buffer))))
 
 (ert-deftest zoro-dashboard-buttons-and-shortcuts-run-the-same-command ()
   (dolist (action zoro-dashboard--actions)
