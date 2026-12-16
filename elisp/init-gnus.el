@@ -11,17 +11,76 @@
 
 (require 'init-const)
 
+(defvar eldoc-echo-area-use-multiline-p)
+(defvar eldoc-idle-delay)
 (defvar shr-max-width)
 (defvar shr-use-colors)
 (defvar shr-use-fonts)
 
+(declare-function eldoc-add-command "eldoc" (&rest cmds))
 (declare-function gnus-article-add-buttons "gnus-art" ())
 (declare-function gnus-agent-expire "gnus-agent" (&optional articles group force))
+(declare-function gnus-data-find "gnus-sum" (article))
+(declare-function gnus-data-pos "gnus-sum" (data))
 (declare-function gnus-gather-threads-by-references "gnus-sum" (threads))
+(declare-function gnus-id-to-thread "gnus-sum" (id))
+(declare-function gnus-summary-article-header "gnus-sum" (&optional article))
+(declare-function gnus-summary-from-or-to-or-newsgroups "gnus-sum" (header gnus-tmp-from))
 (declare-function gnus-summary-hide-thread "gnus-sum" ())
 (declare-function gnus-summary-show-thread "gnus-sum" ())
 (declare-function gnus-summary-thread-level "gnus-sum" (&optional number))
 (declare-function gnus-summary-top-thread "gnus-sum" ())
+(declare-function mail-header-from "nnheader" (header))
+(declare-function mail-header-number "nnheader" (header))
+(declare-function mail-header-references "nnheader" (header))
+(declare-function mail-header-subject "nnheader" (header))
+
+(defun zoro-gnus-summary-eldoc-subject (&rest _)
+  "Return reply target, parent offset, and full subject for ElDoc."
+  (when-let* (((not (eobp)))
+              (header (gnus-summary-article-header))
+              ((vectorp header))
+              (subject (mail-header-subject header))
+              ((stringp subject))
+              ((not (string-empty-p subject))))
+    (let* ((refs (mail-header-references header))
+           (parent-id (and (stringp refs) (car (last (split-string refs)))))
+           (thread (and parent-id (gnus-id-to-thread parent-id)))
+           (parent (and (consp thread) (vectorp (car thread)) (car thread)))
+           (parent-author
+            (and parent
+                 (gnus-summary-from-or-to-or-newsgroups
+                  parent (or (mail-header-from parent) ""))))
+           (parent-pos
+            (and parent
+                 (when-let* ((article (mail-header-number parent))
+                             ((numberp article))
+                             (data (gnus-data-find article))
+                             (pos (gnus-data-pos data))
+                             ((integer-or-marker-p pos))
+                             ((<= (point-min) pos (point-max))))
+                   pos)))
+           (delta (and parent-pos
+                       (- (line-number-at-pos) (line-number-at-pos parent-pos))))
+           (offset (cond ((and delta (> delta 0)) (format "  ↑%d" delta))
+                         ((and delta (< delta 0)) (format "  ↓%d" (- delta)))
+                         (t ""))))
+      (if (and parent-author (not (string-empty-p parent-author)))
+          (concat (propertize "↩ " 'face 'shadow)
+                  parent-author
+                  (propertize offset 'face 'shadow)
+                  "   "
+                  subject)
+        subject))))
+
+(defun zoro-gnus-summary-setup ()
+  "Keep summary viewports fixed horizontally and show ElDoc reply context."
+  (setq-local auto-hscroll-mode nil)
+  (setq-local eldoc-idle-delay 0.15)
+  (setq-local eldoc-echo-area-use-multiline-p t)
+  (add-hook 'eldoc-documentation-functions
+            #'zoro-gnus-summary-eldoc-subject nil t)
+  (eldoc-mode 1))
 
 (defun zoro-gnus-summary-toggle-thread ()
   "Toggle visibility of the thread at point in a Gnus summary buffer.
@@ -52,11 +111,34 @@ thread root so TAB behaves consistently anywhere in a thread."
 
 (use-package gnus-sum
   :ensure nil
+  :hook (gnus-summary-mode . zoro-gnus-summary-setup)
   :bind (:map gnus-summary-mode-map
               ("TAB" . zoro-gnus-summary-toggle-thread)
               ("<tab>" . zoro-gnus-summary-toggle-thread)
               ("S-RET" . gnus-summary-scroll-down)
-              ("<S-return>" . gnus-summary-scroll-down)))
+              ("<S-return>" . gnus-summary-scroll-down))
+  :config
+  (with-eval-after-load 'eldoc
+    (eldoc-add-command
+     'gnus-summary-next-page
+     'gnus-summary-prev-page
+     'gnus-summary-next-article
+     'gnus-summary-prev-article
+     'gnus-summary-next-unread-article
+     'gnus-summary-prev-unread-article
+     'gnus-summary-next-unread-subject
+     'gnus-summary-prev-unread-subject
+     'gnus-summary-next-same-subject
+     'gnus-summary-prev-same-subject
+     'gnus-summary-next-thread
+     'gnus-summary-prev-thread
+     'gnus-summary-refer-parent-article
+     'gnus-summary-goto-last-article
+     'gnus-summary-pop-article
+     'gnus-summary-up-thread
+     'gnus-summary-down-thread
+     'gnus-summary-top-thread
+     'zoro-gnus-summary-toggle-thread)))
 
 (use-package gnus
   :ensure nil
@@ -112,10 +194,10 @@ thread root so TAB behaves consistently anywhere in a thread."
   (setq gnus-sum-thread-tree-root "")
   (setq gnus-sum-thread-tree-false-root "○ ")
   (setq gnus-sum-thread-tree-single-indent "")
-  (setq gnus-sum-thread-tree-indent "   ")
-  (setq gnus-sum-thread-tree-vertical "│  ")
-  (setq gnus-sum-thread-tree-leaf-with-other "├─ ")
-  (setq gnus-sum-thread-tree-single-leaf "└─ ")
+  (setq gnus-sum-thread-tree-indent "  ")
+  (setq gnus-sum-thread-tree-vertical "  ")
+  (setq gnus-sum-thread-tree-leaf-with-other "↳ ")
+  (setq gnus-sum-thread-tree-single-leaf "↳ ")
   (setq gnus-summary-same-subject "")
   (setq gnus-summary-line-format
         "%U%R %1{%-5&user-date;%} %1{%3t%}  %1{%B%}%-16,16f  %s\n")

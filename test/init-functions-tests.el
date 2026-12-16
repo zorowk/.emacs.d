@@ -407,6 +407,46 @@
     (should-not shr-use-colors)
     (should-not shr-use-fonts)))
 
+(ert-deftest zoro-gnus-summary-setup-enables-echo-area-eldoc-subjects ()
+  (with-temp-buffer
+    (insert "line 1\nline 2\nline 3\nline 4\n")
+    (goto-char (point-min))
+    (let ((root-pos (point)))
+      (forward-line 3)
+      (zoro-gnus-summary-setup)
+      (should (local-variable-p 'auto-hscroll-mode))
+      (should-not auto-hscroll-mode)
+      (should (local-variable-p 'eldoc-idle-delay))
+      (should (= eldoc-idle-delay 0.15))
+      (should (local-variable-p 'eldoc-echo-area-use-multiline-p))
+      (should (eq eldoc-echo-area-use-multiline-p t))
+      (should (memq #'zoro-gnus-summary-eldoc-subject
+                    eldoc-documentation-functions))
+      (should eldoc-mode)
+      (let ((root (vector 1 "Full untruncated subject line"
+                          "Sean Whitton <sean@example.com>"
+                          "Date" "<root@id>" "" 100 10 nil nil))
+            (reply (vector 2 "Full untruncated subject line"
+                           "Gerd Möllmann <gerd@example.com>"
+                           "Date" "<reply@id>" "<root@id>" 100 10 nil nil)))
+        (cl-letf (((symbol-function 'gnus-summary-from-or-to-or-newsgroups)
+                   (lambda (_hdr from) (car (split-string from " <"))))
+                  ((symbol-function 'gnus-id-to-thread)
+                   (lambda (id) (and (equal id "<root@id>") (list root))))
+                  ((symbol-function 'gnus-data-find)
+                   (lambda (article) (and (= article 1) root-pos)))
+                  ((symbol-function 'gnus-data-pos) #'identity))
+          (cl-letf (((symbol-function 'gnus-summary-article-header)
+                     (lambda (&optional _) root)))
+            (should (equal (zoro-gnus-summary-eldoc-subject)
+                           "Full untruncated subject line")))
+          (cl-letf (((symbol-function 'gnus-summary-article-header)
+                     (lambda (&optional _) reply)))
+            (should (equal (zoro-gnus-summary-eldoc-subject)
+                           "↩ Sean Whitton  ↑3   Full untruncated subject line"))
+            (goto-char (point-max))
+            (should-not (zoro-gnus-summary-eldoc-subject))))))))
+
 (ert-deftest zoro-org-pdf-compilation-preserves-source-logs-and-auto-directory ()
   (require 'ox-latex)
   (let* ((directory (make-temp-file "zoro-latex audit-" t))
