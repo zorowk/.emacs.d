@@ -35,7 +35,7 @@
   (set-keyboard-coding-system 'utf-8)
   (setq locale-coding-system 'utf-8))
 (when (or (display-graphic-p) (daemonp))
-  (setq x-select-request-type '(UTF8_STRING COMPOUND_TEXT TEXT STRING)))
+  (setq x-select-request-type '(UTF8_STRING text/plain COMPOUND_TEXT TEXT STRING)))
 
 ;; Emacs 31 provides a buffer-local save-time whitespace cleaner.  Enable it
 ;; for editing modes, then opt out where trailing spaces can carry meaning.
