@@ -32,10 +32,18 @@
   (compilation-ask-about-save nil)
   (compilation-scroll-output 'first-error))
 
+(use-package diff-mode
+  :ensure nil
+  :defer t
+  :custom
+  (diff-font-lock-prettify t))
+
 (use-package magit
   :ensure t
   :defer t
   :if (executable-find "git")
+  :custom
+  (magit-diff-refine-hunk 'all)
   :bind
   (("C-x g" . magit-status)
    (:map magit-status-mode-map

@@ -18,7 +18,7 @@
   :ensure t
   :custom
   (vertico-scroll-margin 0)
-  (vertico-count 20)
+  (vertico-count 12)
   (vertico-resize t)
   (vertico-cycle t)
   :init
@@ -56,6 +56,8 @@
   (minibuffer-visible-completions 'up-down)
   ;; Hide commands from M-x when they cannot run in the current context.
   (read-extended-command-predicate #'command-completion-default-include-p)
+  ;; Show match count (e.g. "3/17 ") in the isearch prompt.
+  (isearch-lazy-count t)
   ;; Keep point out of the read-only prompt text.
   (minibuffer-prompt-properties
    '(read-only t cursor-intangible t face minibuffer-prompt)))

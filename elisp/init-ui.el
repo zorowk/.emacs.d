@@ -85,6 +85,7 @@
       initial-major-mode 'text-mode
       initial-scratch-message "Present Day, Present Time...\n")
 
+(setq display-line-numbers-grow-only t)
 (add-hook 'prog-mode-hook #'display-line-numbers-mode)
 (column-number-mode 1)
 (setq display-time-default-load-average nil

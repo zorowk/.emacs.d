@@ -64,6 +64,13 @@
   :custom
   (flymake-inline-diagnostics '((current . short) (t . nil))))
 
+;; Keep code echo-area ElDoc to one line; press `C-h .' for full docs.
+(use-package eldoc
+  :ensure nil
+  :defer t
+  :custom
+  (eldoc-echo-area-use-multiline-p nil))
+
 ;; Corfu renders completion-at-point candidates in a child-frame popup.
 (use-package corfu
   :ensure t

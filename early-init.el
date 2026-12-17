@@ -51,7 +51,8 @@ Defer loading when the theme package is not available yet."
 
 (add-hook 'after-init-hook #'zoro-restore-startup-state)
 
-(setq site-run-file nil)
+(setq load-prefer-newer t
+      site-run-file nil)
 
 (dolist (mode '(menu-bar-mode tool-bar-mode scroll-bar-mode))
   (when (fboundp mode)

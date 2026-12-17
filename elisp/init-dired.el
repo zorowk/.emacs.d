@@ -16,7 +16,10 @@
   :bind
   (("C-x C-j" . dired-jump))
   :custom
-  (dired-listing-switches "-lah")
+  (dired-listing-switches
+   (if (eq system-type 'gnu/linux)
+       "-lah --group-directories-first"
+     "-lah"))
   ;; Keep long names readable and movement on file lines.
   (dired-filename-display-length 'window)
   (dired-movement-style 'bounded-files)
@@ -29,21 +32,12 @@
   (dired-recursive-copies 'always)
   ;; Allow dragging files from Dired to other graphical applications.
   (dired-mouse-drag-files t)
-  ;; Auto refresh Dired, but be quiet about it
-  (global-auto-revert-non-file-buffers t)
-  (auto-revert-verbose nil)
   ;; Quickly copy/move file in Dired
   (dired-dwim-target t)
   ;; Reuse directory buffers while preserving Dired when opening a file.
   (dired-kill-when-opening-new-dired-buffer t)
   ;; Move files to trash when deleting
-  (delete-by-moving-to-trash t)
-  ;; Load the newest version of a file
-  (load-prefer-newer t)
-  (auto-revert-interval 3) ; Auto revert every 3 sec
-  :config
-  ;; Enable global auto-revert
-  (global-auto-revert-mode t))
+  (delete-by-moving-to-trash t))
 
 (provide 'init-dired)
 ;;; init-dired.el ends here

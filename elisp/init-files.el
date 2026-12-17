@@ -42,6 +42,14 @@
                      "/url/"
                      "/COMMIT_EDITMSG\\'")))
 
+(use-package autorevert
+  :ensure nil
+  :hook (after-init . global-auto-revert-mode)
+  :custom
+  (global-auto-revert-non-file-buffers t)
+  (auto-revert-verbose nil)
+  (auto-revert-interval 3))
+
 (setopt save-place-autosave-interval 300)
 (save-place-mode 1)
 

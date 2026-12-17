@@ -13,6 +13,7 @@
 
 (use-package ibuffer
   :ensure nil
+  :hook (ibuffer-mode . ibuffer-auto-mode)
   :bind ("C-x C-b" . ibuffer)
   :custom
   (ibuffer-human-readable-size t)

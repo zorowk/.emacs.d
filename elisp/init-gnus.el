@@ -197,8 +197,8 @@ thread root so TAB behaves consistently anywhere in a thread."
   ;; sibling branches (`vertical' "  ") so deep threads stay on-screen.
   (setq gnus-sum-thread-tree-indent "")
   (setq gnus-sum-thread-tree-vertical "  ")
-  (setq gnus-sum-thread-tree-leaf-with-other "↳ ")
-  (setq gnus-sum-thread-tree-single-leaf "↳ ")
+  (setq gnus-sum-thread-tree-leaf-with-other "↪ ")
+  (setq gnus-sum-thread-tree-single-leaf "↪ ")
   (setq gnus-summary-same-subject "")
   (setq gnus-summary-line-format
         "%U%R %1{%-5&user-date;%} %1{%3t%}  %1{%B%}%-16,16f  %s\n")
