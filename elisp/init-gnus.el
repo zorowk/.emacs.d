@@ -14,7 +14,6 @@
 (defvar eldoc-echo-area-use-multiline-p)
 (defvar eldoc-idle-delay)
 (defvar shr-max-width)
-(defvar shr-use-colors)
 (defvar shr-use-fonts)
 
 (declare-function eldoc-add-command "eldoc" (&rest cmds))
@@ -101,7 +100,6 @@ thread root so TAB behaves consistently anywhere in a thread."
   (setq-local left-margin-width 2)
   (setq-local line-spacing 0.15)
   (setq-local shr-max-width 74)
-  (setq-local shr-use-colors nil)
   (setq-local shr-use-fonts nil))
 
 ;; Topic mode lives in its own library, rather than gnus.el.
@@ -189,12 +187,15 @@ thread root so TAB behaves consistently anywhere in a thread."
   (setq gnus-unread-mark ?\s)
   (setq gnus-dormant-mark ?D)
   (setq gnus-thread-hide-subtree t)
+  (setq gnus-refer-thread-use-search t)
   (setq gnus-summary-thread-gathering-function
         #'gnus-gather-threads-by-references)
   (setq gnus-sum-thread-tree-root "")
   (setq gnus-sum-thread-tree-false-root "○ ")
   (setq gnus-sum-thread-tree-single-indent "")
-  (setq gnus-sum-thread-tree-indent "  ")
+  ;; Flatten linear reply chains (`indent' "") and only indent active
+  ;; sibling branches (`vertical' "  ") so deep threads stay on-screen.
+  (setq gnus-sum-thread-tree-indent "")
   (setq gnus-sum-thread-tree-vertical "  ")
   (setq gnus-sum-thread-tree-leaf-with-other "↳ ")
   (setq gnus-sum-thread-tree-single-leaf "↳ ")
@@ -334,7 +335,11 @@ thread root so TAB behaves consistently anywhere in a thread."
         (mapconcat #'identity
                    '("^From:" "^Subject:" "^Date:" "^Newsgroups:" "^To:" "^Cc:")
                    "\\|"))
-  (setq gnus-treat-hide-citation-maybe t)
+  (setq gnus-treat-date 'head
+        gnus-article-date-headers '(local)
+        gnus-treat-hide-citation-maybe t
+        gnus-treat-strip-multiple-blank-lines t
+        gnus-treat-strip-trailing-blank-lines t)
   (add-hook 'gnus-article-prepare-hook #'gnus-article-add-buttons)
   (auth-source-xoauth2-plugin-mode t))
 

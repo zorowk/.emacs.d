@@ -404,7 +404,6 @@
     (should (= line-spacing 0.15))
     (should (local-variable-p 'shr-max-width))
     (should (= shr-max-width 74))
-    (should-not shr-use-colors)
     (should-not shr-use-fonts)))
 
 (ert-deftest zoro-gnus-summary-setup-enables-echo-area-eldoc-subjects ()
