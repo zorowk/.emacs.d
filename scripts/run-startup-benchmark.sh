@@ -33,6 +33,7 @@ for run in $(seq 1 "$run_count"); do
     printf 'Could not parse startup total for run %s.\n' "$run" >&2
     exit 1
   fi
+  features=$(printf '%s\n' "$output" | sed -n 's/^Total: .*Loaded features: \([0-9]* (+[0-9]*)\)$/\1/p')
   printf '%s\n' "$total" >>"$results_dir/totals"
 done
 
@@ -40,9 +41,9 @@ sort -n "$results_dir/totals" >"$results_dir/sorted"
 median=$(awk '{ values[NR] = $1 } END { if (NR % 2) print values[(NR + 1) / 2]; else printf "%.2f\n", (values[NR / 2] + values[NR / 2 + 1]) / 2 }' "$results_dir/sorted")
 slowest=$(tail -n 1 "$results_dir/sorted")
 
-report=$(printf '### Startup performance\n\n- Emacs: `%s`\n- Warm runs: %s\n- Median: %sms\n- Slowest: %sms\n- Safety ceiling: %sms\n' \
+report=$(printf '### Startup performance\n\n- Emacs: `%s`\n- Warm runs: %s\n- Median: %sms\n- Slowest: %sms\n- Loaded features: %s\n- Safety ceiling: %sms\n' \
   "$($emacs_binary --batch -Q --eval '(princ emacs-version)' 2>/dev/null)" \
-  "$run_count" "$median" "$slowest" "$maximum_ms")
+  "$run_count" "$median" "$slowest" "${features:-unknown}" "$maximum_ms")
 printf '%s\n' "$report"
 
 if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then

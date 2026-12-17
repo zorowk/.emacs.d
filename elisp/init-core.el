@@ -46,7 +46,6 @@
 (add-hook 'markdown-ts-mode-hook
           (lambda () (delete-trailing-whitespace-mode -1)))
 (add-hook 'makefile-mode-hook #'indent-tabs-mode)
-(add-hook 'prog-mode-hook #'editorconfig-mode)
 
 (setopt isearch-lazy-count t
         eldoc-help-at-pt t
@@ -56,6 +55,7 @@
 (setopt query-replace-show-preview 'both)
 (delete-selection-mode 1)
 (repeat-mode 1)
+(editorconfig-mode 1)
 (require 'server)
 
 (unless (or noninteractive (daemonp) (server-running-p))

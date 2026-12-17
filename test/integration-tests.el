@@ -163,7 +163,14 @@
   (should (eq (lookup-key vertico-map (kbd "TAB")) #'vertico-insert))
   (should-not (lookup-key vertico-map (kbd "?")))
   (should (eq (lookup-key vertico-map (kbd "RET")) #'vertico-directory-enter))
-  (should (eq (lookup-key global-map (kbd "C-x p b")) #'consult-project-buffer)))
+  (should (eq (key-binding (kbd "C-x b")) #'consult-buffer))
+  (should (eq (key-binding (kbd "C-x p b")) #'consult-project-buffer))
+  (should (eq (key-binding (kbd "M-g g")) #'consult-goto-line))
+  (should (eq (key-binding (kbd "M-g M-g")) #'consult-goto-line))
+  (should (eq (key-binding (kbd "M-g i")) #'consult-imenu))
+  (should (eq (key-binding (kbd "M-y")) #'consult-yank-pop))
+  (should (bound-and-true-p editorconfig-mode))
+  (should-not (memq #'editorconfig-mode prog-mode-hook)))
 
 (ert-deftest zoro-integration-hyperbole-data-stays-in-emacs-directory ()
   (should (equal hbmap:dir-user
