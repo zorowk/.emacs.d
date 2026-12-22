@@ -191,7 +191,7 @@ by Org before the current buffer is saved."
            "* %?\n:PROPERTIES:\n:CREATED: %U\n:END:\n  %i\n"
            :empty-lines 1)
           ("w" "Work" entry (file+headline org-agenda-file-gtd "Deepin")
-           "* TODO [#A] %?\n:PROPERTIES:\n:CREATED: %U\n:END:\n  %i\n"
+           "* TODO [#A] %? :%^{TAG|TASK|BUG}:\n:PROPERTIES:\n:CREATED: %U\n:DIR: %^{DIR}\n:END:\n  %i\n"
            :empty-lines 1))))
 
 (use-package org-remark

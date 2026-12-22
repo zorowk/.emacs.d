@@ -12,6 +12,8 @@
 ;;; Code:
 
 (declare-function agent-shell-cwd "agent-shell-project" ())
+(autoload 'agent-shell-omp-make-agent-config "agent-shell-omp" nil t)
+(autoload 'agent-shell-openai-make-codex-config "agent-shell-openai" nil t)
 
 (defvar zoro-skill-directories
   '("~/.gemini/config/skills/" "~/Documents/skills/")
@@ -75,7 +77,9 @@
   (agent-shell-agent-configs
    (append '(agent-shell-antigravity-make-agent-config)
            (when (executable-find "omp")
-             '(agent-shell-omp-make-agent-config))))
+             '(agent-shell-omp-make-agent-config))
+           (when (executable-find "codex")
+             '(agent-shell-openai-make-codex-config))))
   (agent-shell-session-restore-verbosity 'first-last)
   (agent-shell-session-choices-function 'zoro-agent-shell-filter-project-sessions)
   (agent-shell-busy-indicator-frames "")
