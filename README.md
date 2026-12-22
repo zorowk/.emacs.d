@@ -61,8 +61,12 @@ Rust 使用 `rust-analyzer`，LaTeX 使用 `texlab`，JavaScript/TypeScript/TSX 
 Gnus 通过 Gmail 的 465/TLS 和 XOAUTH2 发信。Gmail 自动保存 Sent Mail 副本，配置
 不额外使用 Gcc 向收件箱归档；如需保存 NNTP 发帖副本，可另外设置对应组的归档规则。
 
-Agent Shell 不自动加载 `emacs-gtd-assistant`，Org 和 Agenda 中的 `C-z a` 也直接
-使用普通 Agent Shell。日志和截图采用 Agent Shell 默认的项目内 `.agent-shell/`
+Agenda Workspace 属于可选任务集成，沿用首次使用 Org、Agenda 或 Agent Shell 时按需
+加载的机制：`init-llm` 查找技能目录中的 runner 并注册 modeline 段与 org-agenda
+快捷键。facade、Org 与 Agent Shell 不会因启动而提前加载。在 org-agenda 中按
+`W` 可对当前 TODO 条目新建 agent-shell 并发送条目内容；`C-c C-j` 跳转会话，
+`C-c C-r` 回答 DECIDING 任务。任务端通过 `emacsclient --eval` 调用 Elisp facade，
+不使用外部 `taskctl` 命令。日志和截图采用 Agent Shell 默认的项目内 `.agent-shell/`
 存储方式，已有会话文件不自动搬迁。
 
 代码上下文集成仍是可选功能，按 `zoro-skill-directories`（`~/.gemini/config/skills/`、
@@ -105,8 +109,8 @@ emacs --batch -Q -l early-init.el -l elisp/benchmark-startup.el \
 批处理检查不绘制 Dashboard，也不导入图形会话的登录 shell 环境，因此不代表 GUI 首屏时间。
 
 交互启动时同步绘制 Dashboard；图形会话在 Linux 和 macOS 上异步导入登录 shell 环境。
-代码上下文集成在 Agent Shell 加载后启用；Org、Agenda 和 Agent Shell 均不自动加载
-GTD 技能运行库。
+代码上下文集成在 Agent Shell 加载后启用；Agenda Workspace 集成在首次进入 Org、加载
+Agenda 或 Agent Shell 时按需加载轻量 runner，不提前加载 Org、Agent Shell 或 facade。
 
 ### 自动测试
 

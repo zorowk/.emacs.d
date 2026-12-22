@@ -112,8 +112,7 @@
     (should-not (memq :vc (cddr form)))))
 
 (ert-deftest zoro-integration-hyperbole-preserves-org-editing ()
-  ;; HyWiki initialization used to open an Org buffer and run every Org hook,
-  ;; including the retired GTD integration's lazy loader.
+  ;; HyWiki initialization must not open an Org buffer or trigger Org hooks.
   (let* ((org-mode-calls 0)
          (org-mode-hook (cons (lambda () (cl-incf org-mode-calls))
                               org-mode-hook)))
@@ -178,7 +177,7 @@
   (should (equal hbmap:dir-filename
                  (expand-file-name "HBMAP" hbmap:dir-user))))
 
-(ert-deftest zoro-integration-org-and-agent-shell-without-gtd-runtime ()
+(ert-deftest zoro-integration-org-and-agent-shell-without-agenda-facade ()
   (require 'hyperbole)
   (require 'org-agenda)
   (require 'agent-shell)
@@ -189,8 +188,47 @@
     (org-agenda-mode)
     (should (eq (key-binding (kbd "C-z a")) #'agent-shell)))
   (should (eq agent-shell-dot-subdir-function #'agent-shell--dot-subdir-in-repo))
-  (dolist (feature '(agent-shell-org-tasks emacs-gtd-assistant emacs-gtd-project))
+  (dolist (feature '(agent-shell-org-tasks emacs-gtd-assistant emacs-gtd-project
+                     agenda-workspace))
     (should-not (featurep feature))))
+
+(ert-deftest zoro-integration-agenda-workspace-runner-wiring ()
+  (skip-unless (zoro-test-skill-file-readable-p
+                "agenda-workspace/scripts/agenda-workspace-runner.el"))
+  (should (fboundp 'zoro-enable-agenda-workspace-integration))
+  (should (memq #'zoro-enable-agenda-workspace-integration org-mode-hook))
+  (require 'org-agenda)
+  (should (featurep 'agenda-workspace-runner))
+  (should (member (list :eval '(agenda-workspace-runner-mode-line))
+                  global-mode-string))
+  (agenda-workspace-runner-enable)
+  (should (= 1 (seq-count
+                (lambda (construct)
+                  (equal construct (list :eval '(agenda-workspace-runner-mode-line))))
+                global-mode-string)))
+  (with-temp-buffer
+    (org-agenda-mode)
+    (should (eq (key-binding (kbd "W"))
+                #'agenda-workspace-runner-start-at-point))
+    (should (eq (key-binding (kbd "C-c C-j"))
+                #'agenda-workspace-runner-open-session))
+    (should (eq (key-binding (kbd "C-c C-r"))
+                #'agenda-workspace-runner-answer-at-point))
+    (should (eq (key-binding (kbd "C-z a")) #'agent-shell))))
+
+(ert-deftest zoro-integration-org-agenda-workspace-state-machine ()
+  (require 'org)
+  (should (equal org-todo-keywords
+                 '((sequence "TODO(t)" "WORKING(w)" "DECIDING(x)"
+                             "REVIEW(r)" "|" "DONE(d)" "CANCELLED(c@/!)"))))
+  (with-temp-buffer
+    (org-mode)
+    (should (equal org-todo-keywords-1
+                   '("TODO" "WORKING" "DECIDING" "REVIEW"
+                     "DONE" "CANCELLED"))))
+  (should (equal org-clock-in-switch-to-state "WORKING"))
+  (dolist (state '("TODO" "WORKING" "DECIDING" "REVIEW" "DONE" "CANCELLED"))
+    (should (assoc state org-todo-keyword-faces))))
 
 (ert-deftest zoro-integration-agent-code-context ()
   (skip-unless (zoro-test-skill-file-readable-p

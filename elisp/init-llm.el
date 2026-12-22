@@ -17,6 +17,31 @@
   '("~/.gemini/config/skills/" "~/Documents/skills/")
   "Directories searched in order for optional local AI skills.")
 
+(declare-function agenda-workspace-runner-enable "agenda-workspace-runner"
+                  ())
+(defvar zoro-agenda-workspace-integration-loading nil
+  "Non-nil while loading the optional agenda-workspace runner.")
+
+(defun zoro-enable-agenda-workspace-integration ()
+  "Load the optional agenda-workspace runner on first Org, Agenda, or Agent Shell use."
+  (unless (or zoro-agenda-workspace-integration-loading
+              (featurep 'agenda-workspace-runner))
+    (let ((zoro-agenda-workspace-integration-loading t))
+      (catch 'loaded
+        (dolist (directory zoro-skill-directories)
+          (let ((runner (expand-file-name
+                         "agenda-workspace/scripts/agenda-workspace-runner.el"
+                         directory)))
+            (when (file-readable-p runner)
+              (load runner nil t)
+              (when (fboundp 'agenda-workspace-runner-enable)
+                (agenda-workspace-runner-enable))
+              (throw 'loaded t))))))))
+
+(add-hook 'org-mode-hook #'zoro-enable-agenda-workspace-integration)
+(with-eval-after-load 'org-agenda
+  (zoro-enable-agenda-workspace-integration))
+
 (defun zoro-agent-shell-filter-project-sessions (choices)
   "Keep built-in choices and sessions matching the current project root."
   (let ((project-dir (file-truename (directory-file-name (agent-shell-cwd)))))
@@ -40,7 +65,7 @@
    (append '(agent-shell-antigravity-make-agent-config)
            (when (executable-find "omp")
              '(agent-shell-omp-make-agent-config))))
-  (agent-shell-preferred-agent-config '(preselect . antigravity))
+  (agent-shell-preferred-agent-config 'omp)
   (agent-shell-session-restore-verbosity 'first-last)
   (agent-shell-session-choices-function 'zoro-agent-shell-filter-project-sessions)
   (agent-shell-busy-indicator-frames "")
@@ -55,6 +80,7 @@
         'agent-shell-permission-allow-always))
 
 (with-eval-after-load 'agent-shell
+  (zoro-enable-agenda-workspace-integration)
   (dolist (extension
            '(("emacs-code-navigator/scripts/agent-shell-code-context.el"
               . emacs-code-navigator-agent-shell-enable)))

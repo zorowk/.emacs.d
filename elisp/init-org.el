@@ -143,12 +143,20 @@ by Org before the current buffer is saved."
         '("TODO={.+}/-DONE" nil nil "SCHEDULED:\\|DEADLINE:"))
 
   (setq org-todo-keywords
-        (quote ((sequence "TODO(t)" "STARTED(s)" "|" "DONE(d)")
-                (sequence "WAITING(w@/!)" "SOMEDAY(S)" "MEETING(m)" "|"
-                          "CANCELLED(c@/!)"))))
+        (quote ((sequence "TODO(t)" "WORKING(w)" "DECIDING(x)" "REVIEW(r)" "|"
+                          "DONE(d)" "CANCELLED(c@/!)"))))
 
-  ;; Change task state to STARTED when clocking in
-  (setq org-clock-in-switch-to-state "STARTED")
+  ;; Make agenda-workspace states visible at a glance in the agenda.
+  (setq org-todo-keyword-faces
+        '(("TODO" . org-todo)
+          ("WORKING" . (:foreground "orange" :weight bold))
+          ("DECIDING" . (:foreground "magenta" :weight bold))
+          ("REVIEW" . (:foreground "cyan" :weight bold))
+          ("DONE" . org-done)
+          ("CANCELLED" . (:foreground "gray50"))))
+
+  ;; Change task state to WORKING when clocking in
+  (setq org-clock-in-switch-to-state "WORKING")
   ;; Save clock data and notes in the LOGBOOK drawer
   (setq org-clock-into-drawer t)
   (setq org-log-into-drawer t)

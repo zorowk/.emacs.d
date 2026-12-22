@@ -19,8 +19,9 @@
   (unless (featurep feature)
     (error "Startup did not provide %S" feature)))
 
-(let* ((deferred '(hyperbole org org-agenda agent-shell-org-tasks emacs-gtd-assistant
-                      agent-shell-code-context denote agent-shell gnus erc))
+(let* ((deferred '(hyperbole org org-agenda agent-shell-org-tasks agenda-workspace
+                      agenda-workspace-runner agent-shell-code-context denote
+                      agent-shell gnus erc))
        (loaded (seq-filter #'featurep deferred)))
   (when loaded
     (error "Deferred features loaded synchronously: %S" loaded)))
