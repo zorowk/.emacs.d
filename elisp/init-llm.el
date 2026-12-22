@@ -25,7 +25,8 @@
 (defun zoro-enable-agenda-workspace-integration ()
   "Load the optional agenda-workspace runner on first Org, Agenda, or Agent Shell use."
   (unless (or zoro-agenda-workspace-integration-loading
-              (featurep 'agenda-workspace-runner))
+              (and (featurep 'agenda-workspace-runner)
+                   (bound-and-true-p agenda-workspace-runner--enabled)))
     (let ((zoro-agenda-workspace-integration-loading t))
       (catch 'loaded
         (dolist (directory zoro-skill-directories)
@@ -33,10 +34,15 @@
                          "agenda-workspace/scripts/agenda-workspace-runner.el"
                          directory)))
             (when (file-readable-p runner)
-              (load runner nil t)
-              (when (fboundp 'agenda-workspace-runner-enable)
-                (agenda-workspace-runner-enable))
-              (throw 'loaded t))))))))
+              (condition-case err
+                  (progn
+                    (load runner t t)
+                    (when (fboundp 'agenda-workspace-runner-enable)
+                      (agenda-workspace-runner-enable)
+                      (throw 'loaded t)))
+                (error
+                 (message "Failed to load agenda-workspace runner from %s: %s"
+                          runner (error-message-string err)))))))))))
 
 (add-hook 'org-mode-hook #'zoro-enable-agenda-workspace-integration)
 (with-eval-after-load 'org-agenda
@@ -59,13 +65,17 @@
   :ensure t
   :defer t
   :bind (("C-z a" . agent-shell))
+  :init
+  (setq agent-shell-preferred-agent-config
+        (if (executable-find "omp")
+            'omp
+          '(preselect . antigravity)))
   :custom
   (agent-shell-header-style 'text)
   (agent-shell-agent-configs
    (append '(agent-shell-antigravity-make-agent-config)
            (when (executable-find "omp")
              '(agent-shell-omp-make-agent-config))))
-  (agent-shell-preferred-agent-config 'omp)
   (agent-shell-session-restore-verbosity 'first-last)
   (agent-shell-session-choices-function 'zoro-agent-shell-filter-project-sessions)
   (agent-shell-busy-indicator-frames "")
