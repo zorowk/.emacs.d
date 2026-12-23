@@ -211,16 +211,9 @@ by Org before the current buffer is saved."
     (keymap-set org-agenda-mode-map "K" #'agenda-workspace-runner-cancel-at-point))
   (add-hook 'org-after-todo-state-change-hook #'agenda-workspace-runner-sync-state))
 
-(use-package org-remark
+(use-package valign
   :ensure t
-  :bind (("C-c n m" . org-remark-mark)
-         :map org-remark-mode-map
-         ("C-c n o" . org-remark-open)
-         ("C-c n <backspace>" . org-remark-delete)))
-
-(use-package org-remark-global-tracking
-  :ensure org-remark
-  :hook (after-init . org-remark-global-tracking-mode))
+  :hook (org-mode . valign-mode))
 
 (use-package denote
   :ensure t
