@@ -17,20 +17,14 @@
   '("~/.gemini/config/skills/" "~/Documents/skills/")
   "Directories searched in order for optional local AI skills.")
 
-(defun zoro-require-skill (feature file)
-  "Load optional FEATURE from FILE in the configured skill directories."
-  (when-let* ((path (locate-file file zoro-skill-directories)))
-    (condition-case err
-        (require feature path)
-      (error (message "Cannot load %s: %s" path (error-message-string err))
-             nil))))
+(declare-function skill-emacs-enable "skill-emacs" (directories))
 
-(with-eval-after-load 'org
-  (when (zoro-require-skill 'agenda-workspace-runner
-                            "agenda-workspace/scripts/agenda-workspace-runner.el")
-    (unless (listp global-mode-string)
-      (setq global-mode-string (list global-mode-string)))
-    (add-to-list 'global-mode-string '(:eval (agenda-workspace-runner-mode-line)) t)))
+(when-let* ((entry (locate-file "common/scripts/skill-emacs.el" zoro-skill-directories)))
+  (condition-case err
+      (progn
+        (require 'skill-emacs entry)
+        (skill-emacs-enable zoro-skill-directories))
+    (error (message "Cannot enable local skills: %s" (error-message-string err)))))
 
 (defun zoro-agent-shell-filter-project-sessions (choices)
   "Keep built-in choices and sessions matching the current project root."
@@ -69,11 +63,6 @@
   :config
   (setq agent-shell-permission-responder-function
         'agent-shell-permission-allow-always))
-
-(with-eval-after-load 'agent-shell
-  (when (zoro-require-skill 'agent-shell-code-context
-                            "emacs-code-navigator/scripts/agent-shell-code-context.el")
-    (emacs-code-navigator-agent-shell-enable)))
 
 (provide 'init-llm)
 ;;; init-llm.el ends here
