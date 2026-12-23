@@ -12,8 +12,6 @@
 ;;; Code:
 
 (declare-function agent-shell-cwd "agent-shell-project" ())
-(autoload 'agent-shell-omp-make-agent-config "agent-shell-omp" nil t)
-(autoload 'agent-shell-openai-make-codex-config "agent-shell-openai" nil t)
 
 (defvar zoro-skill-directories
   '("~/.gemini/config/skills/" "~/Documents/skills/")
@@ -21,34 +19,15 @@
 
 (declare-function agenda-workspace-runner-enable "agenda-workspace-runner"
                   ())
-(defvar zoro-agenda-workspace-integration-loading nil
-  "Non-nil while loading the optional agenda-workspace runner.")
 
-(defun zoro-enable-agenda-workspace-integration ()
-  "Load the optional agenda-workspace runner on first Org, Agenda, or Agent Shell use."
-  (unless (or zoro-agenda-workspace-integration-loading
-              (and (featurep 'agenda-workspace-runner)
-                   (bound-and-true-p agenda-workspace-runner--enabled)))
-    (let ((zoro-agenda-workspace-integration-loading t))
-      (catch 'loaded
-        (dolist (directory zoro-skill-directories)
-          (let ((runner (expand-file-name
-                         "agenda-workspace/scripts/agenda-workspace-runner.el"
-                         directory)))
-            (when (file-readable-p runner)
-              (condition-case err
-                  (progn
-                    (load runner t t)
-                    (when (fboundp 'agenda-workspace-runner-enable)
-                      (agenda-workspace-runner-enable)
-                      (throw 'loaded t)))
-                (error
-                 (message "Failed to load agenda-workspace runner from %s: %s"
-                          runner (error-message-string err)))))))))))
-
-(add-hook 'org-mode-hook #'zoro-enable-agenda-workspace-integration)
-(with-eval-after-load 'org-agenda
-  (zoro-enable-agenda-workspace-integration))
+(with-eval-after-load 'org
+  (when-let* ((runner (locate-file "agenda-workspace/scripts/agenda-workspace-runner.el"
+                                  zoro-skill-directories)))
+    (condition-case err
+        (progn
+          (require 'agenda-workspace-runner runner)
+          (agenda-workspace-runner-enable))
+      (error (message "Agenda workspace unavailable: %s" (error-message-string err))))))
 
 (defun zoro-agent-shell-filter-project-sessions (choices)
   "Keep built-in choices and sessions matching the current project root."
@@ -68,18 +47,13 @@
   :defer t
   :bind (("C-z a" . agent-shell))
   :init
-  (setq agent-shell-preferred-agent-config
-        (if (executable-find "omp")
-            'omp
-          '(preselect . antigravity)))
+  (setq agent-shell-preferred-agent-config '(preselect . omp))
   :custom
   (agent-shell-header-style 'text)
   (agent-shell-agent-configs
-   (append '(agent-shell-antigravity-make-agent-config)
-           (when (executable-find "omp")
-             '(agent-shell-omp-make-agent-config))
-           (when (executable-find "codex")
-             '(agent-shell-openai-make-codex-config))))
+   '(agent-shell-omp-make-agent-config
+     agent-shell-openai-make-codex-config
+     agent-shell-antigravity-make-agent-config))
   (agent-shell-session-restore-verbosity 'first-last)
   (agent-shell-session-choices-function 'zoro-agent-shell-filter-project-sessions)
   (agent-shell-busy-indicator-frames "")
@@ -94,7 +68,6 @@
         'agent-shell-permission-allow-always))
 
 (with-eval-after-load 'agent-shell
-  (zoro-enable-agenda-workspace-integration)
   (dolist (extension
            '(("emacs-code-navigator/scripts/agent-shell-code-context.el"
               . emacs-code-navigator-agent-shell-enable)))
