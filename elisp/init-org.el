@@ -191,7 +191,12 @@ by Org before the current buffer is saved."
            "* %?\n:PROPERTIES:\n:CREATED: %U\n:END:\n  %i\n"
            :empty-lines 1)
           ("w" "Work" entry (file+headline org-agenda-file-gtd "Deepin")
-           "* TODO [#A] %? :%^{TAG|TASK|BUG}:\n:PROPERTIES:\n:CREATED: %U\n:DIR: %^{DIR}\n:END:\n  %i\n"
+           "* TODO [#A] %? :%(completing-read \"Tag: \" '(\"TASK\" \"BUG\") nil t nil nil \"TASK\"):
+:PROPERTIES:
+:CREATED: %U
+:DIR: %(expand-file-name (read-directory-name \"DIR: \" nil nil t))
+:END:
+  %i\n"
            :empty-lines 1))))
 
 (use-package org-remark
