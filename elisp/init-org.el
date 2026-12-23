@@ -190,18 +190,13 @@ by Org before the current buffer is saved."
           ("n" "Notes" entry (file+headline org-agenda-file-note "Quick notes")
            "* %?\n:PROPERTIES:\n:CREATED: %U\n:END:\n  %i\n"
            :empty-lines 1)
-          ;; Add optional properties to the Work entry's :PROPERTIES: drawer.
-          ;; Omit :WORKFLOW: for a single stage. Set :AGENT: to omp, codex, or antigravity.
+          ;; Set :DIR: to an existing local directory for agenda-workspace.
+          ;; Leave :WORKFLOW: blank for a single stage. Optional :AGENT: omp, codex, or antigravity.
           ;; :WORKFLOW: analyze   Read-only analysis by Codex
           ;; :WORKFLOW: plan      Codex analyzes, then OMP implements
           ;; :WORKFLOW: verify    OMP implements, then Codex performs a read-only review
           ("w" "Work" entry (file+headline org-agenda-file-gtd "Deepin")
-           "* TODO [#A] %? :%(completing-read \"Tag: \" '(\"TASK\" \"BUG\") nil t nil nil \"TASK\"):
-:PROPERTIES:
-:CREATED: %U
-:DIR: %(expand-file-name (read-directory-name \"DIR: \" nil nil t))
-:END:
-  %i\n"
+           "* TODO [#A] %?\n:PROPERTIES:\n:CREATED: %U\n:DIR:\n:WORKFLOW:\n:END:\n# WORKFLOW: [analyze|plan|verify]\n# TAG: [TASK|BUG]\n  %i\n"
            :empty-lines 1))))
 
 ;;; Optional agenda-workspace integration
