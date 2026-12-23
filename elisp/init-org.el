@@ -190,6 +190,11 @@ by Org before the current buffer is saved."
           ("n" "Notes" entry (file+headline org-agenda-file-note "Quick notes")
            "* %?\n:PROPERTIES:\n:CREATED: %U\n:END:\n  %i\n"
            :empty-lines 1)
+          ;; Add optional properties to the Work entry's :PROPERTIES: drawer.
+          ;; Omit :WORKFLOW: for a single stage. Set :AGENT: to omp, codex, or antigravity.
+          ;; :WORKFLOW: analyze   Read-only analysis by Codex
+          ;; :WORKFLOW: plan      Codex analyzes, then OMP implements
+          ;; :WORKFLOW: verify    OMP implements, then Codex performs a read-only review
           ("w" "Work" entry (file+headline org-agenda-file-gtd "Deepin")
            "* TODO [#A] %? :%(completing-read \"Tag: \" '(\"TASK\" \"BUG\") nil t nil nil \"TASK\"):
 :PROPERTIES:
@@ -198,6 +203,18 @@ by Org before the current buffer is saved."
 :END:
   %i\n"
            :empty-lines 1))))
+
+;;; Optional agenda-workspace integration
+
+(defvar org-agenda-mode-map)
+
+(with-eval-after-load 'agenda-workspace-runner
+  (with-eval-after-load 'org-agenda
+    (keymap-set org-agenda-mode-map "W" #'agenda-workspace-runner-start-at-point)
+    (keymap-set org-agenda-mode-map "C-c C-j" #'agenda-workspace-runner-open-session)
+    (keymap-set org-agenda-mode-map "C-c C-r" #'agenda-workspace-runner-answer-at-point)
+    (keymap-set org-agenda-mode-map "K" #'agenda-workspace-runner-cancel-at-point))
+  (add-hook 'org-after-todo-state-change-hook #'agenda-workspace-runner-sync-state))
 
 (use-package org-remark
   :ensure t

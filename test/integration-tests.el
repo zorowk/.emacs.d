@@ -195,19 +195,16 @@
 (ert-deftest zoro-integration-agenda-workspace-runner-wiring ()
   (skip-unless (zoro-test-skill-file-readable-p
                 "agenda-workspace/scripts/agenda-workspace-runner.el"))
-  (should (fboundp 'zoro-enable-agenda-workspace-integration))
-  (should (memq #'zoro-enable-agenda-workspace-integration org-mode-hook))
   (require 'org-agenda)
   (should (featurep 'agenda-workspace-runner))
-  (should (member (list :eval '(agenda-workspace-runner-mode-line))
-                  global-mode-string))
-  (agenda-workspace-runner-enable)
+  (should (memq #'agenda-workspace-runner-sync-state org-after-todo-state-change-hook))
   (should (= 1 (seq-count
                 (lambda (construct)
                   (equal construct (list :eval '(agenda-workspace-runner-mode-line))))
                 global-mode-string)))
   (with-temp-buffer
     (org-agenda-mode)
+    (should (eq (key-binding (kbd "K")) #'agenda-workspace-runner-cancel-at-point))
     (should (eq (key-binding (kbd "W"))
                 #'agenda-workspace-runner-start-at-point))
     (should (eq (key-binding (kbd "C-c C-j"))

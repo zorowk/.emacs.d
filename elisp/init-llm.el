@@ -17,17 +17,20 @@
   '("~/.gemini/config/skills/" "~/Documents/skills/")
   "Directories searched in order for optional local AI skills.")
 
-(declare-function agenda-workspace-runner-enable "agenda-workspace-runner"
-                  ())
+(defun zoro-require-skill (feature file)
+  "Load optional FEATURE from FILE in the configured skill directories."
+  (when-let* ((path (locate-file file zoro-skill-directories)))
+    (condition-case err
+        (require feature path)
+      (error (message "Cannot load %s: %s" path (error-message-string err))
+             nil))))
 
 (with-eval-after-load 'org
-  (when-let* ((runner (locate-file "agenda-workspace/scripts/agenda-workspace-runner.el"
-                                  zoro-skill-directories)))
-    (condition-case err
-        (progn
-          (require 'agenda-workspace-runner runner)
-          (agenda-workspace-runner-enable))
-      (error (message "Agenda workspace unavailable: %s" (error-message-string err))))))
+  (when (zoro-require-skill 'agenda-workspace-runner
+                            "agenda-workspace/scripts/agenda-workspace-runner.el")
+    (unless (listp global-mode-string)
+      (setq global-mode-string (list global-mode-string)))
+    (add-to-list 'global-mode-string '(:eval (agenda-workspace-runner-mode-line)) t)))
 
 (defun zoro-agent-shell-filter-project-sessions (choices)
   "Keep built-in choices and sessions matching the current project root."
@@ -68,14 +71,9 @@
         'agent-shell-permission-allow-always))
 
 (with-eval-after-load 'agent-shell
-  (dolist (extension
-           '(("emacs-code-navigator/scripts/agent-shell-code-context.el"
-              . emacs-code-navigator-agent-shell-enable)))
-    (catch 'loaded
-      (dolist (dir zoro-skill-directories)
-        (when (load (expand-file-name (car extension) dir) t t)
-          (funcall (cdr extension))
-          (throw 'loaded t))))))
+  (when (zoro-require-skill 'agent-shell-code-context
+                            "emacs-code-navigator/scripts/agent-shell-code-context.el")
+    (emacs-code-navigator-agent-shell-enable)))
 
 (provide 'init-llm)
 ;;; init-llm.el ends here
