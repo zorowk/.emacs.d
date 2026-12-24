@@ -21,10 +21,7 @@
       modus-themes-italic-constructs t
       modus-themes-bold-constructs nil
       modus-themes-common-palette-overrides
-      modus-themes-preset-overrides-faint
-      modus-themes-headings
-      '((agenda-date . (variable-pitch regular))
-        (t . (variable-pitch semibold))))
+      modus-themes-preset-overrides-faint)
 (add-hook 'ns-system-appearance-change-functions
           #'zoro-apply-system-theme)
 (zoro-apply-system-theme)
