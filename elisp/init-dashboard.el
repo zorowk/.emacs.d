@@ -13,6 +13,7 @@
 ;;; Code:
 
 (require 'button)
+(declare-function zoro-align-to "init-ui" (position))
 
 (defface zoro-dashboard-title
   '((t (:inherit variable-pitch :height 2.8 :weight light)))
@@ -73,9 +74,7 @@
   (let ((rendered (if face (propertize text 'face face) text)))
     (if (display-graphic-p)
         (let ((half-width (/ (string-pixel-width rendered (current-buffer)) 2)))
-          (insert (propertize
-                   " " 'display
-                   `(space :align-to (- center (,half-width))))))
+          (insert (zoro-align-to `(- center (,half-width)))))
       (let* ((width (max 1 (window-body-width)))
              (padding (max 0 (/ (- width (string-width text)) 2))))
         (insert (make-string padding ?\s))))
@@ -103,14 +102,9 @@
       (let* ((icon (propertize symbol 'face 'zoro-dashboard-icon))
              (icon-width (string-pixel-width icon (current-buffer)))
              (half-icon-width (round (/ icon-width 2.0))))
-        (insert (propertize
-                 " " 'display
-                 `(space :align-to
-                         (- center (12 . width) (,half-icon-width)))))
+        (insert (zoro-align-to `(- center (12 . width) (,half-icon-width))))
         (insert icon)
-        (insert (propertize
-                 " " 'display
-                 '(space :align-to (- center (9 . width))))))
+        (insert (zoro-align-to '(- center (9 . width)))))
     (let* ((row-width 30)
            (padding (max 0 (/ (- (window-body-width) row-width) 2))))
       (insert (make-string padding ?\s))
@@ -125,9 +119,7 @@
      'help-echo (format "[%s] %s" key label)
      'action (lambda (_) (call-interactively command))))
   (when (display-graphic-p)
-    (insert (propertize
-             " " 'display
-             '(space :align-to (+ center (12 . width))))))
+    (insert (zoro-align-to '(+ center (12 . width)))))
   (unless (display-graphic-p)
     (insert " "))
   (insert (propertize key 'face 'zoro-dashboard-key))

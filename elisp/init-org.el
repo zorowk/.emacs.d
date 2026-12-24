@@ -90,6 +90,72 @@ by Org before the current buffer is saved."
   (interactive)
   (insert "#+attr_latex: :align |c|c|c|"))
 
+;; Native Calendar and Diary
+(require 'calendar)
+(calendar-set-date-style 'iso)
+(setq diary-file (expand-file-name "diary" zoro-org-directory)
+      diary-comment-start ";;"
+      calendar-mark-diary-entries-flag t
+      org-agenda-include-diary t)
+(add-to-list 'auto-mode-alist '("\\.diary\\'" . diary-mode))
+
+(defun zoro-diary-newline ()
+  "Continue an event list, or return to column zero on an empty line."
+  (interactive)
+  (if (and (eolp) (save-excursion (back-to-indentation) (eolp)))
+      (progn (delete-horizontal-space) (newline))
+    (newline)
+    (when (save-excursion
+            (forward-line -1)
+            (looking-at-p (rx (or blank (seq (= 4 digit) (any "-/") (+ digit)
+                                             (any "-/") (+ digit) (* blank) eol)))))
+      (indent-to 4))))
+
+(with-eval-after-load 'diary-lib
+  (keymap-set diary-mode-map "RET" #'zoro-diary-newline))
+
+(declare-function zoro-align-to "init-ui" (position))
+(defvar org-agenda-prefix-format)
+(defvar org-agenda-time-grid)
+(defvar org-tag-group-re)
+
+(defun zoro-org-agenda-align-columns ()
+  "Align states, titles and tags on marked daily agenda rows."
+  (save-excursion
+    (save-match-data
+      (with-silent-modifications
+        (goto-char (point-min))
+        (while (text-property-search-forward 'zoro-agenda-gap)
+          (let* ((gap (1- (point)))
+                 (state (org-get-at-bol 'todo-state))
+                 (category (org-get-at-bol 'org-category))
+                 (stop (text-property-any (pos-bol) gap 'zoro-category-end t)))
+            (when (and stop (stringp category) (>= (- stop (length category)) (pos-bol)))
+              (add-face-text-property (- stop (length category)) stop 'shadow))
+            (if (and (stringp state) (looking-at (concat (regexp-quote state) "\\([ \t]+\\)")))
+                (put-text-property (match-beginning 1) (match-end 1)
+                                   'display '(space :align-to 48))
+              (put-text-property gap (point) 'display '(space :align-to 48)))
+            (when (re-search-forward org-tag-group-re (pos-eol) t)
+              (add-face-text-property (match-beginning 1) (match-end 1) 'shadow)
+              (goto-char (match-beginning 1))
+              (let ((tags (point)))
+                (skip-chars-backward " \t" (1+ gap))
+                (put-text-property (point) tags 'display '(space :align-to 72))))
+            (forward-line 1)))))))
+
+(with-eval-after-load 'org-agenda
+  ;; Drop the filler after single times, keeping the grid lines.
+  (setq org-agenda-time-grid (copy-sequence org-agenda-time-grid))
+  (setf (nth 2 org-agenda-time-grid) "")
+  ;; Keep the normal prefix in terminals and in non-calendar views.
+  (when (and (display-graphic-p) (listp org-agenda-prefix-format))
+    (setf (alist-get 'agenda org-agenda-prefix-format)
+          (concat " %i %c" (propertize (zoro-align-to 16) 'zoro-category-end t)
+                  "%?t%s"
+                  (propertize (zoro-align-to 32) 'zoro-agenda-gap t)))
+    (add-hook 'org-agenda-finalize-hook #'zoro-org-agenda-align-columns)))
+
 (use-package org
   :ensure nil
   :defer t
@@ -149,11 +215,11 @@ by Org before the current buffer is saved."
   ;; Make agenda-workspace states visible at a glance in the agenda.
   (setq org-todo-keyword-faces
         '(("TODO" . org-todo)
-          ("WORKING" . (:foreground "orange" :weight bold))
-          ("DECIDING" . (:foreground "magenta" :weight bold))
-          ("REVIEW" . (:foreground "cyan" :weight bold))
+          ("WORKING" . font-lock-keyword-face)
+          ("DECIDING" . warning)
+          ("REVIEW" . font-lock-function-name-face)
           ("DONE" . org-done)
-          ("CANCELLED" . (:foreground "gray50"))))
+          ("CANCELLED" . shadow)))
 
   ;; Change task state to WORKING when clocking in
   (setq org-clock-in-switch-to-state "WORKING")

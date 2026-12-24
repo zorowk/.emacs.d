@@ -127,5 +127,9 @@
             '("" mode-line-mule-info mode-line-client mode-line-misc-info)))
    mode-line-end-spaces))
 
+(defun zoro-align-to (position)
+  "Return a stretch space aligned to the display POSITION."
+  (propertize " " 'display `(space :align-to ,position)))
+
 (provide 'init-ui)
 ;;; init-ui.el ends here
