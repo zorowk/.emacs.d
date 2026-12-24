@@ -18,9 +18,9 @@
   :hook (dictionary-mode
          . (lambda ()
              (visual-line-mode 1)
-             (setq-local left-margin-width 2)
-             (setq-local line-spacing 0.15)
-             (set-window-margins nil 2)))
+             (setq-local left-margin-width 2
+                         line-spacing 0.15)
+             (set-window-margins nil left-margin-width)))
   :init
   (add-to-list 'display-buffer-alist
                '((or "\\`\\*Dictionary\\*\\'"

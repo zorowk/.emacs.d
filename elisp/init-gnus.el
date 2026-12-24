@@ -142,15 +142,10 @@ thread root so TAB behaves consistently anywhere in a thread."
   :ensure nil
   :defer t
   :commands gnus
-  ;; Gnus configuration
-  ;; (info "(gnus) Don't Panic")
   :bind (("C-z g" . gnus))
   :hook
-  (;; Calm typography and bounded reading width in Article buffers.
-   (gnus-article-mode . zoro-gnus-article-setup)
-   ;; Display a `fill-column' indicator in Message mode.
+  ((gnus-article-mode . zoro-gnus-article-setup)
    (message-mode . display-fill-column-indicator-mode)
-   ;; Enable Flyspell for on-the-fly spell checking.
    (message-mode . flyspell-mode))
   :init
   (use-package auth-source-xoauth2-plugin

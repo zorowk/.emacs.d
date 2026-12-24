@@ -197,9 +197,7 @@
   (zoro-dashboard-render))
 
 (setq initial-buffer-choice #'zoro-initial-dashboard-buffer)
-(unless (keymapp (key-binding (kbd "C-z")))
-  (global-set-key (kbd "C-z") (make-sparse-keymap)))
-(global-set-key (kbd "C-z d") #'zoro-open-dashboard)
+(keymap-global-set "C-z d" #'zoro-open-dashboard)
 (add-hook 'after-init-hook #'zoro-dashboard-report-startup 100)
 
 (provide 'init-dashboard)

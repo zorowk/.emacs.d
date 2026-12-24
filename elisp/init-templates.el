@@ -82,9 +82,9 @@ the template available globally."
 (defvar zoro-tempo-c-tags nil)
 (defvar zoro-tempo-org-tags nil)
 
-(global-set-key (kbd "M-+") #'tempo-complete-tag)
-(global-set-key (kbd "M-*") #'zoro-tempo-insert)
-(global-set-key (kbd "C-c t n") #'tempo-forward-mark)
+(keymap-global-set "M-+" #'tempo-complete-tag)
+(keymap-global-set "M-*" #'zoro-tempo-insert)
+(keymap-global-set "C-c t n" #'tempo-forward-mark)
 (add-hook 'after-change-major-mode-hook #'zoro-tempo-setup)
 
 ;; Available in every major mode.

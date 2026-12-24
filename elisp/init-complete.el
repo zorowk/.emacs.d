@@ -47,7 +47,6 @@
               ("C-c l i" . eglot-find-implementation)
               ("M-i" . eglot-find-declaration)
               ("C-M-." . xref-find-apropos)
-              ("C-c f" . xref-find-apropos)
               ("C-c l r" . xref-find-references)
               ("C-c l f" . eglot-format-buffer))
   :hook ((c-mode c-ts-mode c++-mode c++-ts-mode

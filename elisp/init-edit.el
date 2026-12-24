@@ -12,14 +12,13 @@
 
 ;;; Code:
 
-;; Use built-in commands for simple buffer operations.
-(global-set-key (kbd "C-c b") #'mode-line-other-buffer)
-(global-set-key (kbd "C-c E") #'erase-buffer)
+(keymap-global-set "C-c b" #'mode-line-other-buffer)
+(keymap-global-set "C-c E" #'erase-buffer)
 
 (use-package expreg
   :ensure t
-  :bind (("C-=" . expreg-expand)
-         ("C--" . expreg-contract)))
+  :commands expreg-contract
+  :bind ("C-=" . expreg-expand))
 
 (use-package crux
   :ensure t

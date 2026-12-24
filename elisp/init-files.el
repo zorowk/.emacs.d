@@ -13,10 +13,9 @@
 
 ;; Emacs 32 owns the standard Markdown associations and grammar fallback.
 ;; Extend that same dispatch to less common suffixes.
-(dolist (suffix '("mkd" "mdown" "mkdn" "mdwn" "Rmd"))
-  (add-to-list 'auto-mode-alist
-               (cons (concat "\\." suffix "\\'")
-                     #'markdown-ts-mode-maybe)))
+(add-to-list 'auto-mode-alist
+             (cons (rx "." (or "mkd" "mdown" "mkdn" "mdwn" "Rmd") eos)
+                   #'markdown-ts-mode-maybe))
 
 (use-package recentf
   :ensure nil
@@ -67,12 +66,10 @@
 (setq require-final-newline t
       large-file-warning-threshold 100000000)
 
-(dolist (entry '(("\\.in\\'" . text-mode)
-                 ("\\.out\\'" . text-mode)
-                 ("\\.args\\'" . text-mode)
-                 ("\\.bb\\'" . shell-script-mode)
-                 ("\\.bbclass\\'" . shell-script-mode)))
-  (add-to-list 'auto-mode-alist entry))
+(add-to-list 'auto-mode-alist
+             (cons (rx "." (or "in" "out" "args") eos) #'text-mode))
+(add-to-list 'auto-mode-alist
+             (cons (rx "." (or "bb" "bbclass") eos) #'shell-script-mode))
 
 (add-hook 'after-save-hook
           #'executable-make-buffer-file-executable-if-script-p)

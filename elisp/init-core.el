@@ -16,14 +16,14 @@
   (interactive)
   (message (kill-new (or buffer-file-name (buffer-name)))))
 
-;; Global bindings.
-(global-set-key (kbd "C-z") nil)
-(global-set-key (kbd "C-x C-l") #'toggle-truncate-lines)
-(global-set-key (kbd "C-h C-f") #'find-function)
-(global-set-key (kbd "C-h C-l") #'find-library)
-(global-set-key (kbd "C-h C-k") #'find-function-on-key)
-(global-set-key (kbd "C-h C-v") #'find-variable)
-(global-set-key (kbd "<f5>") #'revert-buffer-quick)
+(keymap-global-set "C-z" (make-sparse-keymap))
+(keymap-global-set "<f5>" #'revert-buffer-quick)
+
+;; Pair the help commands with jumps to their definitions.
+(keymap-global-set "C-h C-f" #'find-function)
+(keymap-global-set "C-h C-l" #'find-library)
+(keymap-global-set "C-h C-k" #'find-function-on-key)
+(keymap-global-set "C-h C-v" #'find-variable)
 
 ;; Prefer UTF-8 throughout the editor and clipboard.
 (unless (eq system-type 'windows-nt)

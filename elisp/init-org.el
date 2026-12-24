@@ -111,12 +111,15 @@ by Org before the current buffer is saved."
                                              (any "-/") (+ digit) (* blank) eol)))))
       (indent-to 4))))
 
+(defvar diary-mode-map)
 (with-eval-after-load 'diary-lib
   (keymap-set diary-mode-map "RET" #'zoro-diary-newline))
 
 (declare-function zoro-align-to "init-ui" (position))
 (defvar org-agenda-prefix-format)
 (defvar org-agenda-time-grid)
+(defvar org-agenda-todo-keyword-format)
+(defvar org-agenda-tags-column)
 
 (with-eval-after-load 'org-agenda
   ;; Omit filler after single times, keeping the grid lines.
@@ -178,7 +181,6 @@ by Org before the current buffer is saved."
   (add-to-list 'org-latex-packages-alist '("" "listings"))
   (require 'org-tempo)
 
-  ;; config stuck project
   (setq org-stuck-projects
         '("TODO={.+}/-DONE" nil nil "SCHEDULED:\\|DEADLINE:"))
 
@@ -195,14 +197,11 @@ by Org before the current buffer is saved."
           ("DONE" . org-done)
           ("CANCELLED" . shadow)))
 
-  ;; Change task state to WORKING when clocking in
-  (setq org-clock-in-switch-to-state "WORKING")
-  ;; Save clock data and notes in the LOGBOOK drawer
-  (setq org-clock-into-drawer t)
-  (setq org-log-into-drawer t)
-  ;; Remove clock entries with a 0:00 duration.
-  (setq org-clock-out-remove-zero-time-clocks t)
-  (setq org-tags-match-list-sublevels nil)
+  (setq org-clock-in-switch-to-state "WORKING"
+        org-clock-into-drawer t
+        org-log-into-drawer t
+        org-clock-out-remove-zero-time-clocks t
+        org-tags-match-list-sublevels nil)
 
   (org-babel-do-load-languages
    'org-babel-load-languages
@@ -215,19 +214,16 @@ by Org before the current buffer is saved."
      (maxima . t)
      (gnuplot . t)))
 
-  ;; Define agenda and capture targets.
-  (setq org-agenda-dir zoro-org-directory)
-  (setq org-agenda-file-note (expand-file-name "notes.org" org-agenda-dir))
-  (setq org-agenda-file-gtd (expand-file-name "gtd.org" org-agenda-dir))
-  (setq org-default-notes-file (expand-file-name "gtd.org" org-agenda-dir))
-  (setq org-agenda-files (list org-agenda-file-gtd org-agenda-file-note))
+  (setq org-default-notes-file (expand-file-name "gtd.org" org-directory)
+        org-agenda-files (list org-default-notes-file
+                               (expand-file-name "notes.org" org-directory)))
 
   ;; `%i' inserts the active region into a capture template.
   (setq org-capture-templates
-        '(("t" "Todo" entry (file+headline org-agenda-file-gtd "Personal")
+        '(("t" "Todo" entry (file+headline org-default-notes-file "Personal")
            "* TODO [#B] %?\n:PROPERTIES:\n:CREATED: %U\n:END:\n  %i\n"
            :empty-lines 1)
-          ("n" "Notes" entry (file+headline org-agenda-file-note "Quick notes")
+          ("n" "Notes" entry (file+headline "notes.org" "Quick notes")
            "* %?\n:PROPERTIES:\n:CREATED: %U\n:END:\n  %i\n"
            :empty-lines 1)
           ;; Set :DIR: to an existing local directory for agenda-workspace.
@@ -235,7 +231,7 @@ by Org before the current buffer is saved."
           ;; :WORKFLOW: analyze   Read-only analysis by Codex
           ;; :WORKFLOW: plan      Codex analyzes, then OMP implements
           ;; :WORKFLOW: verify    OMP implements, then Codex performs a read-only review
-          ("w" "Work" entry (file+headline org-agenda-file-gtd "Deepin")
+          ("w" "Work" entry (file+headline org-default-notes-file "Deepin")
            "* TODO [#A] %?\n:PROPERTIES:\n:CREATED: %U\n:DIR:\n:WORKFLOW:\n:END:\n# WORKFLOW: [analyze|plan|verify]\n# TAG: [TASK|BUG]\n  %i\n"
            :empty-lines 1))))
 
@@ -259,36 +255,20 @@ by Org before the current buffer is saved."
   :ensure t
   :defer t
   :hook
-  (;; If you use plain text files (.txt), then you want to make the
-   ;; Denote links clickable (Org mode and Markdown mode render links
-   ;; as buttons right away and provide commands to open them)
-   (text-mode . denote-fontify-links-mode)
-   ;; Apply colours to Denote names in Dired.  This applies to all
-   ;; directories.  Check `denote-dired-directories' for the specific
-   ;; directories you may prefer instead.  Then, instead of
-   ;; `denote-dired-mode', use `denote-dired-mode-in-directories'.
+  ((text-mode . denote-fontify-links-mode)
    (dired-mode . denote-dired-mode))
   :bind
-  ;; Denote DOES NOT define any key bindings.  This is for the user to
-  ;; decide.  For example:
-  ( :map global-map
+  (:map global-map
     ("C-c n n" . denote)
     ("C-c n d" . denote-dired)
-    ;; If you intend to use Denote with a variety of file types, it is
-    ;; easier to bind the link-related commands to the `global-map', as
-    ;; shown here.  Otherwise follow the same pattern for `org-mode-map',
-    ;; `markdown-mode-map', and/or `text-mode-map'.
     ("C-c n l" . denote-link)
     ("C-c n L" . denote-add-links)
     ("C-c n b" . denote-backlinks)
-    ("C-c n q c" . denote-query-contents-link) ; create link that triggers a grep
-    ("C-c n q f" . denote-query-filenames-link) ; create link that triggers a dired
-    ;; Note that `denote-rename-file' can work from any context, not just
-    ;; Dired bufffers.  That is why we bind it here to the `global-map'.
+    ("C-c n q c" . denote-query-contents-link)
+    ("C-c n q f" . denote-query-filenames-link)
     ("C-c n r" . denote-rename-file)
     ("C-c n R" . denote-rename-file-using-front-matter)
 
-    ;; Key bindings specifically for Dired.
     :map dired-mode-map
     ("C-c C-d C-i" . denote-dired-link-marked-notes)
     ("C-c C-d C-r" . denote-dired-rename-files)
@@ -299,12 +279,8 @@ by Org before the current buffer is saved."
   ;; Set the directory before other integrations can load Denote.
   (setq denote-directory zoro-denote-directory)
   :config
-  (setq denote-known-keywords '("deepin" "book" "math" "blog"))
-
-  ;; Pick dates, where relevant, with Org's advanced interface:
-  (setq denote-date-prompt-use-org-read-date t)
-
-  ;; Automatically rename Denote buffers using the `denote-rename-buffer-format'.
+  (setq denote-known-keywords '("deepin" "book" "math" "blog")
+        denote-date-prompt-use-org-read-date t)
   (denote-rename-buffer-mode 1))
 
 (use-package denote-journal

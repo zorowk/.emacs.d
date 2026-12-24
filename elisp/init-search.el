@@ -22,7 +22,7 @@
   (vertico-resize t)
   (vertico-cycle t)
   :init
-  (vertico-mode))
+  (vertico-mode 1))
 
 ;; Navigate and trim directory segments cleanly during file completion.
 (use-package vertico-directory
@@ -56,8 +56,6 @@
   (minibuffer-visible-completions 'up-down)
   ;; Hide commands from M-x when they cannot run in the current context.
   (read-extended-command-predicate #'command-completion-default-include-p)
-  ;; Show match count (e.g. "3/17 ") in the isearch prompt.
-  (isearch-lazy-count t)
   ;; Keep point out of the read-only prompt text.
   (minibuffer-prompt-properties
    '(read-only t cursor-intangible t face minibuffer-prompt)))
@@ -88,6 +86,9 @@
     (marginalia-mode 1)))
 
 ;; Consult supplies completing-read based navigation and asynchronous search.
+;; consult-customize expands to this helper inside the deferred config.
+(declare-function consult--customize-put "consult" (cmds prop form))
+
 (use-package consult
   :ensure t
   :bind (("C-c M-x" . consult-mode-command)

@@ -8,6 +8,27 @@
 
 (require 'test-helper)
 
+(ert-deftest zoro-integration-editing-keys ()
+  (dolist (binding '(("C-a" . crux-move-beginning-of-line)
+                     ("C-k" . crux-smart-kill-line)
+                     ("C--" . negative-argument)
+                     ("C-x C-r" . crux-sudo-edit)
+                     ("C-x C-l" . downcase-region)
+                     ("C-c r" . crux-rename-file-and-buffer)
+                     ("C-z d" . zoro-open-dashboard)))
+    (should (eq (keymap-lookup global-map (car binding)) (cdr binding)))))
+
+(ert-deftest zoro-integration-capture-targets-are-agenda-files ()
+  (require 'org-capture)
+  (dolist (entry '(("t" "gtd.org" "Personal")
+                   ("w" "gtd.org" "Deepin")
+                   ("n" "notes.org" "Quick notes")))
+    (let* ((target (nth 3 (assoc (car entry) org-capture-templates)))
+           (file (org-capture-expand-file (nth 1 target))))
+      (should (equal file (expand-file-name (nth 1 entry) zoro-org-directory)))
+      (should (member file org-agenda-files))
+      (should (equal (nth 2 target) (nth 2 entry))))))
+
 (ert-deftest zoro-integration-all-init-modules-load ()
   (dolist (feature '(init-const init-package init-ui init-core init-files
                      init-development init-search init-edit init-shell
