@@ -86,7 +86,7 @@
         (list
          (list "Structure and separation of concerns" 15
                (+ (if (>= module-count 15) 5 0)
-                  (if (string-match-p "## 配置结构" readme) 4 0)
+                  (if (string-match-p "## Configuration" readme) 4 0)
                   (if (zoro-score-module-contracts-p) 4 0)
                   (if (file-exists-p (expand-file-name "elisp/init-const.el" zoro-score-root)) 2 0))
                (format "%d responsibility-focused modules; README responsibility table; module Commentary/provide contracts"
@@ -95,19 +95,19 @@
                (+ (if (zoro-score-match-p "package-install-upgrade-built-in nil" "elisp/init-package.el") 4 0)
                   (if (= use-package-count origin-count) 5 0)
                   (if (not (string-match-p "straight-use-package\\|quelpa\\|package-enable-at-startup t" all-elisp)) 3 0)
-                  (if (string-match-p "Emacs 32 内置" readme) 3 0))
+                  (if (string-match-p "Emacs 32 supplies the built-in" readme) 3 0))
                (format "%d/%d package declarations explicitly use :ensure/:vc; built-in package replacement disabled"
                        origin-count use-package-count))
          (list "Dependency discipline" 10
                (+ (if (= use-package-count origin-count) 4 0)
                   (if (zoro-score-status "ZORO_BOOTSTRAP_STATUS") 3 0)
-                  (if (string-match-p "包管理路径单一" readme) 3 0))
+                  (if (string-match-p "only package manager is `package\\.el`" readme) 3 0))
                "Explicit sources, a single package.el path, and clean-environment installation results")
          (list "Understandability and maintainability" 15
                (+ (if (zoro-score-module-contracts-p) 5 0)
                   (if (>= test-count 10) 4 0)
                   (if (zoro-score-status "ZORO_COMPILE_STATUS") 4 0)
-                  (if (string-match-p "## 配置结构" readme) 2 0))
+                  (if (string-match-p "## Configuration" readme) 2 0))
                (format "%d ERT tests; warning-as-error compilation=%s"
                        test-count (or (getenv "ZORO_COMPILE_STATUS") "not run")))
          (list "Reliability and testing" 15
@@ -123,18 +123,18 @@
          (list "Startup and runtime performance" 10
                (+ (if (file-exists-p (expand-file-name "elisp/benchmark-startup.el" zoro-score-root)) 3 0)
                   (if (zoro-score-status "ZORO_PERF_STATUS") 4 0)
-                  (if (string-match-p "模块计时报告" readme) 3 0))
+                  (if (string-match-p "module timing report" readme) 3 0))
                (format "Benchmark, GC, and module timing; performance check=%s"
                        (or (getenv "ZORO_PERF_STATUS") "not run")))
          (list "Portability and recoverability" 8
                (+ (if (file-exists-p (expand-file-name "elisp/init-const.el" zoro-score-root)) 3 0)
                   (if (not (string-match-p "/home/[^/]" all-elisp)) 2 0)
-                  (if (string-match-p "## 安装" readme) 2 0)
+                  (if (string-match-p "## Installation" readme) 2 0)
                   (if (zoro-score-match-p "/elpa/" ".gitignore") 1 0))
                "Centralized shared paths, no hard-coded /home paths, installation instructions, and ignore rules")
          (list "Documentation and history" 7
-               (+ (if (and (string-match-p "## 验证" readme)
-                           (string-match-p "## 配置结构" readme)) 3 0)
+               (+ (if (and (string-match-p "## Verification" readme)
+                           (string-match-p "## Configuration" readme)) 3 0)
                   (if (zoro-score-module-contracts-p) 2 0)
                   (if (zoro-score-git-history-p) 2 0))
                "README verification instructions, module documentation, and sufficient Git history")
