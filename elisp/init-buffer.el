@@ -20,9 +20,9 @@
   (ibuffer-use-header-line 'title)
   (ibuffer-formats
    '((mark modified read-only locked " "
-           (name 35 35 :left :elide)
+           (name 32 32 :left :elide)
            " "
-           (size 9 -1 :right)
+           (size 8 -1 :right)
            " "
            (mode 16 16 :left :elide)
            " " filename-and-process)

@@ -16,11 +16,11 @@
   :ensure t
   :config
   (setopt spacious-padding-widths
-          '( :internal-border-width 15
+          '( :internal-border-width 12
              :header-line-width 4
              :mode-line-width 4
              :tab-width 4
-             :right-divider-width 12
+             :right-divider-width 8
              :scroll-bar-width 0))
 
   ;; Keep frame hairlines quiet and neutral instead of using alert colors.
@@ -29,19 +29,15 @@
              :mode-line-inactive spacious-padding-line-inactive
              :header-line-active spacious-padding-line-active
              :header-line-inactive spacious-padding-line-inactive))
-  (spacious-padding-mode))
+  (spacious-padding-mode 1))
 
 (setq-default line-spacing '(0.10 . 0.15))
 
 ;; Pulsar
 (use-package pulsar
   :ensure t
+  :custom (pulsar-iterations 4)
   :config
-  (setq pulsar-delay 0.055)
-  (setq pulsar-iterations 4)
-  (setq pulsar-face 'pulsar-generic)
-  (setq pulsar-region-face 'pulsar-generic)
-  (setq pulsar-highlight-face 'pulsar-generic)
   (unless noninteractive
     (pulsar-global-mode 1)))
 
