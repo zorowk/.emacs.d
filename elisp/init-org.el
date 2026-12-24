@@ -117,44 +117,18 @@ by Org before the current buffer is saved."
 (declare-function zoro-align-to "init-ui" (position))
 (defvar org-agenda-prefix-format)
 (defvar org-agenda-time-grid)
-(defvar org-tag-group-re)
-
-(defun zoro-org-agenda-align-columns ()
-  "Align states, titles and tags on marked daily agenda rows."
-  (save-excursion
-    (save-match-data
-      (with-silent-modifications
-        (goto-char (point-min))
-        (while (text-property-search-forward 'zoro-agenda-gap)
-          (let* ((gap (1- (point)))
-                 (state (org-get-at-bol 'todo-state))
-                 (category (org-get-at-bol 'org-category))
-                 (stop (text-property-any (pos-bol) gap 'zoro-category-end t)))
-            (when (and stop (stringp category) (>= (- stop (length category)) (pos-bol)))
-              (add-face-text-property (- stop (length category)) stop 'shadow))
-            (if (and (stringp state) (looking-at (concat (regexp-quote state) "\\([ \t]+\\)")))
-                (put-text-property (match-beginning 1) (match-end 1)
-                                   'display '(space :align-to 48))
-              (put-text-property gap (point) 'display '(space :align-to 48)))
-            (when (re-search-forward org-tag-group-re (pos-eol) t)
-              (add-face-text-property (match-beginning 1) (match-end 1) 'shadow)
-              (goto-char (match-beginning 1))
-              (let ((tags (point)))
-                (skip-chars-backward " \t" (1+ gap))
-                (put-text-property (point) tags 'display '(space :align-to 72))))
-            (forward-line 1)))))))
 
 (with-eval-after-load 'org-agenda
-  ;; Drop the filler after single times, keeping the grid lines.
+  ;; Omit filler after single times, keeping the grid lines.
   (setq org-agenda-time-grid (copy-sequence org-agenda-time-grid))
   (setf (nth 2 org-agenda-time-grid) "")
-  ;; Keep the normal prefix in terminals and in non-calendar views.
-  (when (and (display-graphic-p) (listp org-agenda-prefix-format))
+  (when (display-graphic-p)
+    ;; Org inserts one space after the 11-column keyword.
+    (setq org-agenda-todo-keyword-format "%-11s"
+          org-agenda-tags-column 64)
     (setf (alist-get 'agenda org-agenda-prefix-format)
-          (concat " %i %c" (propertize (zoro-align-to 16) 'zoro-category-end t)
-                  "%?t%s"
-                  (propertize (zoro-align-to 32) 'zoro-agenda-gap t)))
-    (add-hook 'org-agenda-finalize-hook #'zoro-org-agenda-align-columns)))
+          (concat " %i %c" (zoro-align-to 12)
+                  "%?t%s" (zoro-align-to 24)))))
 
 (use-package org
   :ensure nil
