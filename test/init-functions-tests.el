@@ -135,7 +135,7 @@
   (with-temp-buffer
     (emacs-lisp-mode)
     (insert "(<lambda")
-    (should (equal (zoro-tempo--match-tag) '("<lambda" . 2)))))
+    (should (equal (tempo-find-match-string tempo-match-finder) '("<lambda" . 2)))))
 
 (ert-deftest zoro-tempo-setup-composes-general-and-mode-tags ()
   (with-temp-buffer
@@ -143,8 +143,8 @@
     (zoro-tempo-setup)
     (should (member '(zoro-tempo-prog-tags) tempo-local-tags))
     (should (member '(zoro-tempo-lisp-tags) tempo-local-tags))
-    (should (eq tempo-match-finder #'zoro-tempo--match-tag))
-    (should (local-variable-p 'tempo-match-finder)))
+    (insert "my-tag")
+    (should (equal (tempo-find-match-string tempo-match-finder) '("my-tag" . 1))))
   (with-temp-buffer
     (let ((major-mode 'c-ts-mode))
       (zoro-tempo-setup)
@@ -326,16 +326,18 @@
         (should (eq first second))
       (kill-buffer first))))
 
-(ert-deftest zoro-dashboard-quit-and-invisible-resize-are-safe ()
+(ert-deftest zoro-dashboard-resize-is-buffer-local ()
   (should (eq (keymap-lookup zoro-dashboard-mode-map "q") #'quit-window))
-  (let ((buffer (zoro-initial-dashboard-buffer))
-        rendered)
+  (should-not (memq #'zoro-dashboard-render (default-value 'window-size-change-functions)))
+  (let ((buffer (funcall initial-buffer-choice)))
     (unwind-protect
-        (cl-letf (((symbol-function 'get-buffer-window) (lambda (&rest _) nil))
-                  ((symbol-function 'zoro-dashboard-render)
-                   (lambda (&rest _) (setq rendered t))))
-          (zoro-dashboard--render-if-visible)
-          (should-not rendered))
+        (with-current-buffer buffer
+          (should (derived-mode-p 'zoro-dashboard-mode))
+          (should (memq #'zoro-dashboard-render window-size-change-functions))
+          (save-window-excursion
+            (switch-to-buffer buffer)
+            (zoro-dashboard-render (selected-window))
+            (should (string-search "Recent Files" (buffer-string)))))
       (kill-buffer buffer))))
 
 (ert-deftest zoro-dashboard-buttons-and-shortcuts-run-the-same-command ()

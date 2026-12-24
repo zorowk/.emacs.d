@@ -74,9 +74,9 @@
 
 (defun zoro-gnus-summary-setup ()
   "Keep summary viewports fixed horizontally and show ElDoc reply context."
-  (setq-local auto-hscroll-mode nil)
-  (setq-local eldoc-idle-delay 0.15)
-  (setq-local eldoc-echo-area-use-multiline-p t)
+  (setq-local auto-hscroll-mode nil
+              eldoc-idle-delay 0.15
+              eldoc-echo-area-use-multiline-p t)
   (add-hook 'eldoc-documentation-functions
             #'zoro-gnus-summary-eldoc-subject nil t)
   (eldoc-mode 1))
@@ -96,11 +96,11 @@ thread root so TAB behaves consistently anywhere in a thread."
 
 (defun zoro-gnus-article-setup ()
   "Apply quiet book-page typography locally inside Gnus article buffers."
-  (setq-local fill-column 74)
-  (setq-local left-margin-width 2)
-  (setq-local line-spacing 0.15)
-  (setq-local shr-max-width 74)
-  (setq-local shr-use-fonts nil))
+  (setq-local fill-column 74
+              left-margin-width 2
+              line-spacing 0.15
+              shr-max-width 74
+              shr-use-fonts nil))
 
 ;; Topic mode lives in its own library, rather than gnus.el.
 (use-package gnus-topic

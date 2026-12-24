@@ -125,37 +125,34 @@
   (insert (propertize key 'face 'zoro-dashboard-key))
   (insert "\n"))
 
-(defun zoro-dashboard-render (&optional _frame)
-  "Render the dashboard in its current window.
-The optional FRAME argument makes this suitable for resize hooks."
+(defun zoro-dashboard-render (&optional window)
+  "Render the dashboard in WINDOW when visible."
   (interactive)
-  (when-let* ((buffer (get-buffer "*dashboard*")))
-    (let ((window (or (get-buffer-window buffer t) (selected-window))))
-      (with-selected-window window
-        (with-current-buffer buffer
-          (unless zoro-dashboard--rendering
-            (let ((zoro-dashboard--rendering t)
-                  (inhibit-read-only t)
-                  (top-padding (max 1 (/ (- (window-body-height) 31) 3))))
-              (erase-buffer)
-              (insert (make-string top-padding ?\n))
-              (zoro-dashboard--insert-centered "E M A C S" 'zoro-dashboard-title)
-              (zoro-dashboard--insert-centered
-               "S C R I P T O R I U M" 'zoro-dashboard-subtitle)
-              (insert "\n")
-              (zoro-dashboard--insert-rule "⚚")
-              (zoro-dashboard--insert-centered
-               "KNOWLEDGE  ·  FREEDOM  ·  CRAFT" 'zoro-dashboard-tagline)
-              (insert "\n")
-              (dolist (action zoro-dashboard--actions)
-                (apply #'zoro-dashboard--insert-action action))
-              (insert "\n")
-              (zoro-dashboard--insert-rule "⪻ ⚖ ⪼")
-              (zoro-dashboard--insert-centered
-               "Not to be served, but to serve." 'zoro-dashboard-tagline)
-              (zoro-dashboard--insert-centered "—  GNU Emacs" 'shadow)
-              (goto-char (point-min))
-              (forward-button 1 t))))))))
+  (when-let* ((window (or window (get-buffer-window "*dashboard*" t))))
+    (with-selected-window window
+      (unless zoro-dashboard--rendering
+        (let ((zoro-dashboard--rendering t)
+              (inhibit-read-only t)
+              (top-padding (max 1 (/ (- (window-body-height) 31) 3))))
+          (erase-buffer)
+          (insert (make-string top-padding ?\n))
+          (zoro-dashboard--insert-centered "E M A C S" 'zoro-dashboard-title)
+          (zoro-dashboard--insert-centered
+           "S C R I P T O R I U M" 'zoro-dashboard-subtitle)
+          (insert "\n")
+          (zoro-dashboard--insert-rule "⚚")
+          (zoro-dashboard--insert-centered
+           "KNOWLEDGE  ·  FREEDOM  ·  CRAFT" 'zoro-dashboard-tagline)
+          (insert "\n")
+          (dolist (action zoro-dashboard--actions)
+            (apply #'zoro-dashboard--insert-action action))
+          (insert "\n")
+          (zoro-dashboard--insert-rule "⪻ ⚖ ⪼")
+          (zoro-dashboard--insert-centered
+           "Not to be served, but to serve." 'zoro-dashboard-tagline)
+          (zoro-dashboard--insert-centered "—  GNU Emacs" 'shadow)
+          (goto-char (point-min))
+          (forward-button 1 t))))))
 
 (defvar-keymap zoro-dashboard-mode-map
   :parent special-mode-map
@@ -176,17 +173,15 @@ The optional FRAME argument makes this suitable for resize hooks."
               line-spacing 0.25
               truncate-lines t
               display-line-numbers nil)
+  (add-hook 'window-size-change-functions #'zoro-dashboard-render nil t)
   (face-remap-add-relative 'default 'variable-pitch))
 
 (defun zoro-initial-dashboard-buffer ()
-  "Return the stable initial dashboard buffer."
-  (get-buffer-create "*dashboard*"))
-
-(defun zoro-dashboard-load ()
-  "Initialize and render the Scriptorium dashboard."
-  (with-current-buffer (zoro-initial-dashboard-buffer)
-    (zoro-dashboard-mode))
-  (zoro-dashboard-render))
+  "Return the dashboard, initializing its mode on first use."
+  (with-current-buffer (get-buffer-create "*dashboard*")
+    (unless (derived-mode-p 'zoro-dashboard-mode)
+      (zoro-dashboard-mode))
+    (current-buffer)))
 
 (defun zoro-dashboard-report-startup ()
   "Report the activated package count and completed startup time."
@@ -199,20 +194,12 @@ The optional FRAME argument makes this suitable for resize hooks."
   (interactive)
   (switch-to-buffer (zoro-initial-dashboard-buffer))
   (delete-other-windows)
-  (zoro-dashboard-mode)
   (zoro-dashboard-render))
-
-(defun zoro-dashboard--render-if-visible (&optional _frame)
-  "Re-render the dashboard when its buffer is displayed in a window."
-  (when-let* ((buffer (get-buffer "*dashboard*"))
-              ((get-buffer-window buffer t)))
-    (zoro-dashboard-render)))
 
 (setq initial-buffer-choice #'zoro-initial-dashboard-buffer)
 (unless (keymapp (key-binding (kbd "C-z")))
   (global-set-key (kbd "C-z") (make-sparse-keymap)))
 (global-set-key (kbd "C-z d") #'zoro-open-dashboard)
-(add-hook 'window-size-change-functions #'zoro-dashboard--render-if-visible 100)
 (add-hook 'after-init-hook #'zoro-dashboard-report-startup 100)
 
 (provide 'init-dashboard)

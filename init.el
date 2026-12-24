@@ -68,10 +68,8 @@
 (require 'init-gnus)
 
 ;;; Interactive startup
-(unless noninteractive
-  (when (or (display-graphic-p) (daemonp))
-    (zoro-import-shell-environment))
-  (zoro-dashboard-load))
+(when (and (not noninteractive) (or (display-graphic-p) (daemonp)))
+  (zoro-import-shell-environment))
 
 (provide 'init)
 ;;; init.el ends here

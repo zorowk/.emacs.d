@@ -39,12 +39,10 @@
 
 ;; Emacs 31 provides a buffer-local save-time whitespace cleaner.  Enable it
 ;; for editing modes, then opt out where trailing spaces can carry meaning.
-(add-hook 'prog-mode-hook #'delete-trailing-whitespace-mode)
-(add-hook 'text-mode-hook #'delete-trailing-whitespace-mode)
-(add-hook 'conf-mode-hook #'delete-trailing-whitespace-mode)
-(add-hook 'org-mode-hook (lambda () (delete-trailing-whitespace-mode -1)))
-(add-hook 'markdown-ts-mode-hook
-          (lambda () (delete-trailing-whitespace-mode -1)))
+(dolist (hook '(prog-mode-hook text-mode-hook conf-mode-hook))
+  (add-hook hook #'delete-trailing-whitespace-mode))
+(dolist (hook '(org-mode-hook markdown-ts-mode-hook))
+  (add-hook hook (lambda () (delete-trailing-whitespace-mode -1))))
 (add-hook 'makefile-mode-hook #'indent-tabs-mode)
 
 (setopt isearch-lazy-count t
