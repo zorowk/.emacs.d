@@ -4,6 +4,10 @@ A personal Emacs 32 setup for programming, planning, writing and reading.
 It favors built-in commands, familiar keys and a quiet interface. Use
 `C-z C-h` to browse applications or `C-c n C-h` to find a note command.
 
+<p align="center">
+  <img src="dashboard.png" alt="Emacs dashboard" width="600" />
+</p>
+
 ## Installation
 
 Use Emacs 32.0 or newer. If you already have an Emacs configuration, try
