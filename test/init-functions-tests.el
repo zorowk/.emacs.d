@@ -39,15 +39,6 @@
     (should (equal disabled-themes '(existing-theme)))
     (should (eq loaded-theme expected-theme))))
 
-(ert-deftest zoro-restore-startup-state-restores-bounded-values ()
-  (let ((gc-cons-threshold most-positive-fixnum)
-        (gc-cons-percentage 0.9)
-        (file-name-handler-alist '(("example" . ignore))))
-    (zoro-restore-startup-state)
-    (should (= gc-cons-threshold (* 16 1024 1024)))
-    (should (= gc-cons-percentage 0.1))
-    (should (equal file-name-handler-alist '(("example" . ignore))))))
-
 (ert-deftest zoro-org-line-range-excludes-delimiters ()
   (zoro-test-with-temp-file "zero\nBEGIN\none\ntwo\nEND\nlast\n" file
     (should (equal (zoro-org-decide-line-range file "^BEGIN$" "^END$")

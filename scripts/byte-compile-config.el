@@ -29,9 +29,8 @@
 (require 'reftex)
 
 ;; Reproduce the real startup dependency: init-ui uses a theme function
-;; defined by early-init.el.  Restore regular GC settings immediately.
+;; defined by early-init.el.
 (load (expand-file-name "early-init.el" zoro-compile-root) nil 'nomessage)
-(zoro-restore-startup-state)
 
 (let* ((destination (make-temp-file "zoro-byte-compile-" t))
        (byte-compile-error-on-warn t)

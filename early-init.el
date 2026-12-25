@@ -39,18 +39,6 @@ Defer loading when the theme package is not available yet."
 ;; frame has not yet been created.
 (add-hook 'before-init-hook #'zoro-apply-system-theme)
 
-;; A bounded startup threshold avoids collections without allowing unbounded
-;; allocation if initialization fails.
-(setq gc-cons-threshold (* 64 1024 1024)
-      gc-cons-percentage 0.6)
-
-(defun zoro-restore-startup-state ()
-  "Restore regular GC settings after loading the init file."
-  (setq gc-cons-threshold (* 16 1024 1024)
-        gc-cons-percentage 0.1))
-
-(add-hook 'after-init-hook #'zoro-restore-startup-state)
-
 (setq load-prefer-newer t
       site-run-file nil)
 
