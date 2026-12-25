@@ -51,7 +51,7 @@
    '(agent-shell-omp-make-agent-config
      agent-shell-openai-make-codex-config
      agent-shell-antigravity-make-agent-config))
-  (agent-shell-session-restore-verbosity 'first-last)
+  (agent-shell-session-restore-verbosity 'full)
   (agent-shell-session-choices-function 'zoro-agent-shell-filter-project-sessions)
   (agent-shell-busy-indicator-frames "")
   (agent-shell-inhibit-system-sleep nil)
